@@ -1,6 +1,6 @@
 # FEATURE.md (이미지 유틸 커맨드)
 
-구현이 끝난 기능을 정리한다. 기능을 추가·변경·제거할 때 함께 갱신한다 (규칙은 [AGENT.md](AGENT.md) 참고).
+구현이 끝난 기능을 정리한다. 기능을 추가·변경·제거할 때 함께 갱신한다 (규칙은 [AGENTS.md](AGENTS.md) 참고).
 
 각 기능은 아래 형식으로 적는다.
 
@@ -29,5 +29,5 @@
   - 한 장이라도 올리지 못하면 남은 요청을 멈추고 아무것도 넣지 않는다. 토스트에 오류 메시지가 보이고, 다시 붙여넣으면 된다.
 - 적용 위치: write / edit의 FroalaEditor 본문(`.fr-element`)
 - 기본값: 켜짐
-- 관련 파일: src/features/cut-command/, 아카커맨드 저장소의 src/site/upload.js·src/site/editor.js(client.upload·insertHtml)·src/ui/toast.js(client.toast)·src/command/field/
+- 관련 파일: src/features/cut-command/ (아카커맨드의 client.upload·insertHtml·toast를 쓴다)
 - 추가일: 2026-11-27
