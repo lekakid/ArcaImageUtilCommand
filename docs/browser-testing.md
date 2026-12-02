@@ -18,8 +18,9 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 
 ## 브라우저와 연결
 
-- 프로필(브라우저 데이터)은 저장소 밖 `~/.browser-test-profiles/arcaholoassistant/{chrome,firefox,downloads}`에 있다(`AHA_PROFILES` 환경 변수로 바꿀 수 있다). 도구 스크립트만 저장소에 둔다.
-- 브라우저는 puppeteer.launch가 아니라 실행 파일을 직접 띄우고 디버그 포트로 붙는다(Chrome 9335, Firefox 9336). 다른 프로젝트의 테스트 브라우저(9333/9334)와 같이 떠 있어도 된다.
+- 프로필(브라우저 데이터)은 이 저장소 전용으로, 저장소 밖 `~/.browser-test-profiles/image-util-command/{chrome,firefox,downloads,locks}`에 있다(`AHA_PROFILES` 환경 변수로 바꿀 수 있다). 도구 스크립트만 저장소에 둔다.
+- 브라우저는 puppeteer.launch가 아니라 실행 파일을 직접 띄우고 디버그 포트로 붙는다(Chrome 9341, Firefox 9342).
+- 프로필 폴더 이름과 디버그 포트는 `tools/scripts.mjs`의 `TEST_BROWSER` 한 곳에서 정한다.
 - 테스트 프로필은 **로컬 네트워크 접근 검사를 꺼 둔다**. 설정은 `chrome.mjs`·`firefox.mjs`에 있어 프로필을 새로 만들어도 다시 적용된다.
 - **테스트 스크립트는 반드시 `withBrowser(async (browser) => { … })`로 붙는다.** `connect()`를 직접 호출하지 않는다.
   - Firefox는 끊지 않은 죽은 연결이 세션을 잡아 다음 연결을 막는다. 막혔으면 `pnpm browser:firefox restart`.
@@ -49,7 +50,6 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 - 다음 경우에는 **`browser:install`로 다시 설치한다.**
   - 테스트 서버를 다른 포트로 다시 띄웠을 때.
   - `userscript.meta.js`(헤더)나 `package.json` 버전이 바뀌었을 때(안 하면 `GM_*`가 `undefined`가 된다).
-- 테스트 서버는 포트를 빈 순서대로 고른다. 테스트 프로필에 다른 저장소가 설치한 개발 스크립트가 같은 포트를 가리키고 있으면, 그 스크립트가 이 저장소의 코드를 받아 두 번 돈다. `browser:check`에서 같은 스크립트의 `로드됨`이 두 번 보이면 그쪽 스크립트를 Tampermonkey에서 끄거나 지운다.
 
 ## 테스트 브라우저 락
 
@@ -60,8 +60,7 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
   - 끝난 것을 확인했을 때만 `AHA_LOCK_STEAL=1`로 가져온다.
 - 잡은 작업 폴더의 테스트 서버가 떠 있거나 30분 안에 썼으면 살아 있는 락으로 본다. 둘 다 아니면 버려진 락으로 보고 가져간다.
 - 락은 `pnpm dev:test:stop`(이 작업 폴더의 락 모두)이나 `pnpm browser:stop`(닫은 브라우저)으로 풀린다.
-- 설치 기록은 스크립트마다 남는다(`browser:install`). 락을 잡았을 때, 이 작업 폴더의 테스트 서버가 띄우는 스크립트 중 다른 작업 폴더(다른 저장소 포함)가 설치한 것이 있으면 알린다. 그러면 `browser:install`로 다시 설치한다.
-- 테스트 프로필과 락은 아카커맨드를 쓰는 다른 저장소와 함께 쓴다(Tampermonkey 하나에 여러 스크립트).
+- 설치 기록은 스크립트마다 남는다(`browser:install`). 락을 잡았을 때, 이 작업 폴더의 테스트 서버가 띄우는 스크립트 중 다른 작업 폴더(워크트리)가 설치한 것이 있으면 알린다. 그러면 `browser:install`로 다시 설치한다.
 
 ## 스크립트 지연·없음 모킹
 
