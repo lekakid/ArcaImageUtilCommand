@@ -18,24 +18,25 @@
 
 ## 명령어 등록
 
-기능의 `run()`에서 `client.registerCommand(정의, signal)`로 **한 번** 등록한다. 기능이 실행되는 페이지에서만 등록되므로 그 페이지에서만 보인다.
+명령어 파일(`src/commands/<이름>.js`)의 등록 함수에서 `client.registerCommand(정의, signal)`로 **한 번** 등록한다. 페이지와 상관없이 등록하고, 보일 곳은 `places`로 정한다. 파일 구성·`title`·켜기/끄기·세부 설정은 `docs/feature-spec.md`에 있다.
 
 - 정의의 함수(`suggest`·`enter`·`pick`·`run`·`picture`)는 기능 쪽에 남고 아카커맨드가 메시지로 호출한다. 그래서 **후보(`Candidate`)·`value`·결과는 JSON으로 옮길 수 있는 값**만 쓴다(함수·DOM·Map 금지, `value`를 비교할 때도 같은 객체라고 기대하지 않는다). `suggest`는 Promise를 돌려줘도 된다.
 - **기능은 입력 필드의 키를 직접 받지 않는다.** 키·한글 조합·직접 친 `/`·옵션 바·명령어 목록·후보 목록·그리드·두 번째 단계·텍스트 바꾸기는 엔진이 한 피커로 맡는다. 기능은 아래 콜백으로 무엇을 보일지·무엇을 할지만 정한다. 엔진에 없는 동작이 필요하면 기능에서 키를 받지 말고 사용자에게 알린다(엔진 쪽을 넓혀야 한다).
-- `places`: 쓸 곳. `body`(본문 등 HTML을 넣는 필드), `comment`(댓글창 등 텍스트만 넣는 필드), `palette`(명령어 팔레트). 기능 정의의 `places`에도 같게 적는다.
-- `description`은 입력 필드 명령어 목록의 설명, `paletteDescription`은 명령어 팔레트에서만 다르게 보일 설명이다. `glyph`는 명령어 목록의 이모지.
+- `places`: 쓸 곳. `body`(본문 등 HTML을 넣는 필드), `comment`(댓글창 등 텍스트만 넣는 필드), `palette`(명령어 팔레트). 설정 화면에도 된다·안 된다로 보인다.
+- `title`은 설정 화면에 보일 이름이다(`docs/feature-spec.md`의 "이름과 설명").
+- `description`은 입력 필드 명령어 목록과 설정 화면의 설명, `paletteDescription`은 명령어 팔레트에서만 다르게 보일 설명이다. `glyph`는 명령어 목록의 이모지.
 - `usage`는 입력 필드에서 이름을 끝까지 쳤을 때 상태 표시줄에 보일 사용법이다. 받는 것은 `args`로 앞에 붙여 보이므로 `usage`에는 그 밖의 것(`Enter 그리드 피커` 등)만 쓰고 `<이름>` 같은 표기는 쓰지 않는다. 명령어 팔레트에는 보이지 않는다.
 - 자동 완성:
   - 인자 없이 이름 뒤 Enter로만 실행하는 명령어는 `noArgs: true`(목록에서 고르면 이름을 채우고 바로 `enter`).
   - 인자 없이 `/<이름>`만으로도 되는 명령어(그리드 피커, `/cut`의 끄기 등)는 `optionalArgs: true`(**공백 없이** 이름만 채움).
   - 둘 다 아니면 `/<이름> `까지 채워 인자를 이어 치게 한다.
   - 플래그를 채울 때도 값을 받는 플래그이거나 인자가 꼭 필요한 명령어일 때만 뒤에 공백을 넣는다. 명령어 팔레트의 Tab 자동 완성도 인자가 없는 명령어(`suggest`·`args`가 없는 것)는 공백을 넣지 않는다.
-- `suggest({ args, flags, view })`: 후보.
+- `suggest({ args, flags, view, options })`: 후보. `options`는 이 명령어의 세부 설정 값(부를 때마다 지금 값)이다.
   - `view`는 `list`(입력 필드에서 인자를 치는 동안·Enter로 연 목록), `grid`(그리드. `args`가 검색어), `palette`(명령어 팔레트).
   - 돌려주는 것은 셋 중 하나다: 후보 배열(`Candidate`: `label`·`detail`·`chip`·`hit`·`glyph`·`picture`·`value`·`options`), 그리드에서 검색어가 없을 때 그룹으로 나눈 후보 `{ groups }`, 후보 대신 보일 힌트 `{ hint }`.
   - 입력 필드에서는 인자를 공백 없는 토큰 하나로 치는 동안만 호출한다(뒤에 공백을 치면 닫힌다).
 - `enter`: 입력 필드에서 인자 없이 Enter를 쳤을 때(`/tw`, `/tw -g`, `/tw `). `'list'`는 인자 없는 `suggest` 결과를 목록으로(`/cut` 상태 등), `'grid'`는 검색창과 그리드, 함수면 그것을 호출한다. 이름만 친 동안에는 어느 명령어도 자기 목록을 띄우지 않고 명령어 목록이 같은 모양으로 보인다.
-- `pick(choice, ctx)`: 입력 필드에서 후보를 골랐을 때. `run({ args, flags, choice })`: 명령어 팔레트에서 실행했을 때(팔레트를 닫은 뒤).
+- `pick(choice, ctx)`: 입력 필드에서 후보를 골랐을 때. `run({ args, flags, choice, options })`: 명령어 팔레트에서 실행했을 때(팔레트를 닫은 뒤). 세부 설정 값은 `enter(ctx)`·`pick`에서는 `ctx.options`로 받는다.
 - `enter` 함수와 `pick`은 할 일을 **값으로 돌려준다**(Promise여도 된다). 명령어 텍스트가 그 사이 바뀌었으면 엔진은 쓰지 않는다.
   - `{ write: 문자열 | { html, text } }`: 명령어 텍스트를 바꿔 쓰기. html은 본문, text는 댓글창.
   - `{ remove: true }`: 지우기. 본문에서 줄이 비면 이어 쓸 수 있게 `<br>`을 되살린다.

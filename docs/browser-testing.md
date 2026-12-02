@@ -12,7 +12,7 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 | `pnpm browser:chrome start [url...]` | 테스트 Chrome 띄우기 (`status`: 탭·락, `stop`) |
 | `pnpm browser:firefox start [url...]` | 테스트 Firefox 띄우기 (`status`: 탭·락, `stop`, `restart`) |
 | `pnpm browser:install [--firefox] [--only=<id>,…]` | 테스트용 개발 서버의 스크립트를 Tampermonkey에 설치·업데이트. 다른 작업 폴더가 락을 잡고 있으면 하지 않는다 |
-| `pnpm browser:test [--firefox] [basic \| scenarios]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`). basic: 명령어 팔레트·설정 탭, 본문의 /cut(켜기·장수 바꾸기·끄기, 배지). scenarios: 아카커맨드 없음(안내 배너)·지연 로드, 이 스크립트가 지연 로드 |
+| `pnpm browser:test [--firefox] [basic \| scenarios]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`). basic: 명령어 팔레트·설정 화면(목록·상세), 본문의 /cut(켜기·장수 바꾸기·끄기, 배지), 설정에서 /cut 끄기·모두 기본값으로. scenarios: 아카커맨드 없음(설치 카드)·지연 로드, 이 스크립트가 지연 로드 |
 | `pnpm browser:check [--firefox] [url] [초]` | 페이지를 열어 스크립트의 로그(`[ArcaCommand]`·`[ImageUtilCommand]`, 스크립트마다 몇 줄인지도)와 스크립트 오류를 출력 (`--keep`, `--all-errors`). 같은 주소의 탭이 열려 있으면 새 탭 대신 그 탭을 새로 고친다. 브라우저가 꺼져 있으면 띄운다(닫지 않는다). `--keep`이면 연 탭도 닫지 않는다 |
 | `pnpm browser:stop [--chrome \| --firefox] [--force]` | 테스트 브라우저 닫기 (기본은 둘 다, 꺼져 있으면 건너뜀, 다른 작업 폴더가 락을 잡았으면 `--force` 없이는 건너뜀) |
 
@@ -34,6 +34,8 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 
 - 테스트할 때는 `pnpm dev:test`를 백그라운드로 띄운다. 스크립트마다 서버가 빈 포트를 고르고, 테스트 도구(`profiles.mjs`의 `devPorts`)가 이 작업 폴더에서 띄운 포트를 읽어 쓴다. 테스트하는 스크립트 목록은 `tools/scripts.mjs` 한 곳에 있다.
 - 테스트용 서버가 없으면 `browser:install`은 오류를 내고 멈춘다.
+- 아카커맨드는 커밋하지 않는 `tools/siblings.local.json`에 적어야 함께 뜬다. 새 워크트리에는 이 파일이 없고, 상대 경로는 그 작업 폴더 기준이라 그대로 복사하면 틀린다. 워크트리에는 `dir`을 절대 경로로 적어 둔다.
+- 다른 작업 폴더의 `dev:test`가 아카커맨드를 이미 띄워 두었어도 이 작업 폴더의 아카커맨드 서버는 다른 포트로 따로 뜬다. Vite는 한 프로젝트의 개발 서버를 하나만 띄우게 막으므로 `dev-test.mjs`가 sibling에만 `--bypass-lock`을 넘긴다.
 - 스크립트는 개발 서버 방식으로 설치한다.
   - `pnpm dev:test`를 켠 채 `browser:install`을 한 번 실행하면 테스트 서버의 스크립트가 설치된다(`--only=<id>`로 일부만).
   - 이후에는 코드를 고치기만 하면 된다. Tampermonkey의 스크립트가 `http://127.0.0.1:<테스트 서버 포트>`의 모듈을 페이지에 주입한다.

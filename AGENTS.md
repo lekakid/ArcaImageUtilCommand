@@ -10,14 +10,14 @@
 | --- | --- |
 | `AGENTS.md` | 구현 규칙·작업 방식의 **원본**. 규칙을 고칠 때는 이 파일이나 `docs/`를 고친다. |
 | `CLAUDE.md` | `AGENTS.md`를 가리키는 **심볼릭 링크**. 내용을 직접 쓰지 않는다. |
-| `FEATURE.md` | 구현이 끝난 기능의 목록과 동작 요약. |
+| `FEATURE.md` | 구현이 끝난 명령어의 목록과 동작 요약. |
 | `README.md` | 사람을 위한 프로젝트 소개·설치·빌드 요약. |
 
 **아래 작업을 할 때는 그 문서를 먼저 읽는다.**
 
 | 작업 | 문서 |
 | --- | --- |
-| 기능 추가·기능 정의·설정·`client.js`·`main.js` 수정 | `docs/feature-spec.md` |
+| 명령어 추가·명령어 파일 구성·설정(켜기/끄기·세부·공통)·`client.js`·`main.js` 수정 | `docs/feature-spec.md` |
 | 명령어 등록·수정 (`registerCommand`, 후보, 플래그) | `docs/command-spec.md` |
 | 사이트 위에 띄우는 화면(피커·대화상자·배지 등) | `docs/ui-guidelines.md` |
 | 테스트 스크립트 작성, 테스트 도구·서버·락 | `docs/browser-testing.md` |
@@ -46,7 +46,7 @@
 
 ### 작업 마무리
 
-1. 기능을 추가·변경·제거했으면 **같은 작업 안에서 `FEATURE.md`를 갱신**한다.
+1. 명령어를 추가·변경·제거했으면 **같은 작업 안에서 `FEATURE.md`를 갱신**한다.
 2. 커밋한다.
 3. 에이전트가 띄운 테스트 서버를 `pnpm dev:test:stop`으로 내린다.
 4. 테스트 브라우저는 사용자가 거들어야 하는 경우가 아니면 `pnpm browser:stop`으로 닫는다.
@@ -57,18 +57,19 @@
 
 ```
 src/
-├─ main.js        # 진입점: 메뉴·안내 배너 → client.ready → 켜진 기능 실행 → 설정 탭 등록
-├─ client.js      # 아카커맨드 클라이언트(createClient)와 PAGE. 기능·settings는 이것만 쓴다
-├─ features/
-│  ├─ index.js    # 기능 목록(레지스트리)과 기능 스펙 타입(JSDoc)
-│  └─ <기능-id>/  # index.js(기능 정의), 필요하면 style.css·다른 파일
-├─ platform/      # log·storage·debug-gate (유저스크립트·브라우저 기반)
-└─ settings/      # store.js(설정 값), index.js(설정 탭 등록)
+├─ main.js        # 진입점: 메뉴·안내 배너 → 명령어를 차례로 등록(COMMANDS)
+├─ client.js      # 아카커맨드 클라이언트(createClient: storage·placeLabels·common)와 PAGE
+├─ commands/
+│  ├─ <이름>.js   # 명령어 하나: 등록 함수(<이름>Command(signal))를 export default
+│  └─ <이름>/     # 그 명령어에서 나눈 파일(style.css 등)
+├─ common/<id>/   # 공통 모듈: api.js(데이터·함수), 설정이 있으면 index.js(공통 설정 섹션)
+└─ platform/      # log·storage·debug-gate (유저스크립트·브라우저 기반)
 ```
 
-- **기능 하나 = `src/features/` 아래 폴더 하나.** 여러 기능이 함께 쓰는 코드는 무엇에 대한 코드인지에 따라 둔다.
-  - 유저스크립트·브라우저 기반이면 `platform/`, 설정 값이면 `settings/`.
-  - 특정 정보를 다루는 데이터·화면·도구는 그것을 맡는 **의존 모듈**(`features/<id>/`)에 둔다. 다른 기능은 그 모듈의 `api.js`로만 쓴다.
+- **명령어 하나 = `src/commands/<이름>.js` 하나.** 파일 이름은 명령어 이름이고 `-command`를 붙이지 않는다. 여러 명령어가 함께 쓰는 코드는 무엇에 대한 코드인지에 따라 둔다.
+  - 유저스크립트·브라우저 기반이면 `platform/`.
+  - 특정 정보를 다루는 데이터·화면·도구는 그것을 맡는 **공통 모듈**(`common/<id>/`)에 둔다. 명령어는 그 모듈의 `api.js`로만 쓴다.
+- 설정 값(켜기/끄기·세부 설정·공통 설정)은 `arca-command-client`가 저장한다(명령어는 `name`, 공통 설정은 `common:<id>` 키). 스크립트에 설정 탭·설정 값 코드를 두지 않는다.
 - 아카커맨드와는 **`arca-command-client`의 메시지로만** 이야기한다. bare import는 `$`(GM API)와 `arca-command-client`뿐이다.
 - 아카라이브 지식(선택자·에디터 등)은 이 저장소에 두지 않는다. `client`가 주는 것만 쓰고, 필요한 것이 없으면 기능에 넣지 말고 사용자에게 알린다. 옛 아카커맨드에 없을 수 있는 기능은 `client.supports(이름)`로 가린다.
 - 공용 패키지(`shared`)는 두지 않는다.
@@ -78,34 +79,37 @@ src/
 ### 폴더 사이 import 방향
 
 ```
-arca-command-client ← client ← settings ← features/<의존 모듈> ← features/<기능>
-platform ← (settings·features)
-main은 client·settings·features를 쓴다
+arca-command-client ← common/<id>/index.js(설정 섹션) ← client ← common/<id>/api.js ← commands
+platform ← (common·commands)
+main은 client·commands를 쓴다
 ```
 
-- 오른쪽은 왼쪽을 쓸 수 있고, 반대로는 쓰지 않는다.
-- 페이지 종류(`client.page`, `PAGE`)·테마(`client.isDark()`)·호스트 속성(`client.hostAttribute`)·토스트·업로드·본문 넣기·실행 취소·명령어와 설정 탭 등록은 모두 `client.js`의 `client`로 쓴다.
-- 기능끼리는 import하지 않는다. 예외로 기능 정의에 `requires: ['<id>']`를 적은 기능만 `features/<id>/api.js`를 import한다.
+- 오른쪽은 왼쪽을 쓸 수 있고, 반대로는 쓰지 않는다. 공통 설정 섹션(`index.js`)은 `client.js`가 import하므로 `client`를 쓰지 않는다. 값은 `api.js`나 명령어에서 `client.common(id).get()`으로 읽는다.
+- 페이지 종류(`client.page`, `PAGE`)·테마(`client.isDark()`)·호스트 속성(`client.hostAttribute`)·토스트·업로드·본문 넣기·실행 취소·명령어 등록은 모두 `client.js`의 `client`로 쓴다.
+- 명령어 파일끼리는 import하지 않는다. 함께 쓰는 것은 `common/<id>/api.js`로 옮긴다.
 - 새 파일은 **가져다 쓰는 것 중 가장 오른쪽 폴더와 같거나 더 오른쪽**에 둔다. 한 파일에 왼쪽·오른쪽에 둘 부분이 섞이면 나눈다.
 
-### 기능 필수 규칙
+### 명령어 필수 규칙
 
-- 기능의 `index.js`는 기능 정의 객체 하나를 `export default`한다(스펙은 `docs/feature-spec.md`).
-- 세부 설정은 저장소를 직접 읽지 않고 `ctx.options`로만 받는다. 값이 바뀌면 다시 실행되므로 실행 중 변경은 다루지 않는다.
-- **기능은 `ctx.signal`(AbortSignal)이 abort되면 흔적 없이 정리돼야 한다.**
-  - 기능 밖 요소(`window`·`document` 등)의 핸들러는 `addEventListener(type, fn, { signal })`로 붙인다(capture면 `{ capture: true, signal }`).
+- 명령어 파일은 `export default function <이름>Command(signal)`에서 `client.registerCommand({ …명령어, title, defaultEnabled, options, actions }, signal)`로 **한 번** 등록한다(스펙은 `docs/feature-spec.md`·`docs/command-spec.md`).
+- 명령어는 페이지와 상관없이 등록한다(설정 화면 목록에 늘 보이게). 페이지에 붙이는 것만 `client.ready` 뒤 `client.page.type`으로 가린다.
+- `title`은 우리말 이름으로 쓰고 명령어·괄호를 넣지 않는다. `name`은 설정 값의 저장 키라서 바꾸지 않는다.
+- 세부 설정은 저장소를 직접 읽지 않고 콜백의 `options`(`enter`·`pick`은 `ctx.options`)로만 받는다. 값이 바뀌어도 다시 등록하지 않는다.
+- 명령어로 켜 두는 기능은 핸들의 `onEnabled`로 명령어가 꺼지면 함께 끈다(꺼진 명령어는 목록에서 빠져 끌 길이 없어진다).
+- **명령어는 등록 함수가 받은 `signal`(AbortSignal)이 abort되면 흔적 없이 정리돼야 한다.**
+  - 명령어 밖 요소(`window`·`document` 등)의 핸들러는 `addEventListener(type, fn, { signal })`로 붙인다(capture면 `{ capture: true, signal }`).
   - 페이지에 붙인 요소, `setInterval`, `MutationObserver`는 `signal.addEventListener('abort', …, { once: true })`에서 지우거나 멈춘다.
   - 비동기 콜백은 처음에 `if (signal.aborted) return;`으로 막는다.
-  - 기능이 만든 요소 안에만 붙인 핸들러는 signal이 없어도 된다.
-- 명령어는 `run()`에서 `client.registerCommand(정의, signal)`로 한 번 등록한다. 후보·`value`·결과는 **JSON으로 옮길 수 있는 값**만 쓰고, 기능이 입력 필드의 키를 직접 받지 않는다.
-- 새 기능 추가 순서: ① `src/features/<id>/index.js`(필요하면 `style.css`) ② `src/features/index.js`에 import와 배열 항목 ③ `FEATURE.md` 항목 ④ `tools/browser/command-check.mjs`에 테스트.
-- 공용 코드는 필요할 때 만든다. 빈 파일을 미리 두지 않고, 두 기능 이상에서 같은 코드가 필요해지면 옮긴다.
+  - 명령어가 만든 요소 안에만 붙인 핸들러는 signal이 없어도 된다.
+- 후보·`value`·결과는 **JSON으로 옮길 수 있는 값**만 쓰고, 명령어가 입력 필드의 키를 직접 받지 않는다.
+- 새 명령어 추가 순서: ① `src/commands/<이름>.js`(필요하면 `src/commands/<이름>/`) ② `src/main.js`의 `COMMANDS`에 import와 배열 항목 ③ `FEATURE.md` 항목 ④ `tools/browser/command-check.mjs`에 테스트.
+- 공용 코드는 필요할 때 만든다. 빈 파일을 미리 두지 않고, 두 명령어 이상에서 같은 코드가 필요해지면 옮긴다.
 
 ## 빌드·코드 필수 규칙
 
 - 패키지 관리자는 **pnpm**이다. `npm install`은 쓰지 않는다. 스크립트는 `pnpm <스크립트> [인자]`(`--` 없이), 실행 파일은 `npx` 대신 `pnpm exec`로 실행한다.
 - 헤더 메타데이터는 `userscript.meta.js`만 고친다. `@grant`는 직접 나열하지 않는다(`autoGrant`).
-- `GM_*`는 전역으로 쓰지 않고 `import { GM_getValue } from '$';`로 가져온다. 값 저장은 `platform/storage.js`의 `createStore('<기능-id>')`를 쓴다(키는 `<기능-id>:<키>`).
+- `GM_*`는 전역으로 쓰지 않고 `import { GM_getValue } from '$';`로 가져온다. 명령어가 따로 값을 저장할 때는 `platform/storage.js`의 `createStore('<명령어 이름>')`를 쓴다(키는 `<명령어 이름>:<키>`. 설정 값은 클라이언트가 `<명령어 이름>`·`common:<id>` 키로 저장하므로 겹치지 않는다).
 - 사이트 위에 띄우는 UI는 Shadow DOM 안에 만든다. 스타일은 `import css from './style.css?inline'`으로 받아 `<style>${THEME_CSS}${css}</style>`로 넣고, 색은 `--aha-*` 변수로만 쓴다. 호스트에 `client.hostAttribute`를 단다.
 - 키를 받는 화면은 키 이벤트가 사이트로 새지 않게 window capture에서 `keydown`·`keyup`·`keypress`를 끊는다. 이 헬퍼는 처음 필요할 때 `platform/dom.js`의 `stopKeyLeaks(host, onKeyDown)`으로 만든다. 그러면 이벤트가 안쪽 요소까지 내려가지 않는다. 그래서 Shadow DOM 안 요소에 keydown 핸들러를 붙이지 않고, `onKeyDown`에서 `e.composedPath()[0]`로 대상을 가린다.
 - 버전은 `package.json` 버전을 그대로 쓴다(빌드 시각 등을 붙이지 않는다).
@@ -123,7 +127,7 @@ main은 client·settings·features를 쓴다
   1. `pnpm dev:test`를 백그라운드로 띄운다.
   2. 처음이거나 포트·헤더·버전이 바뀌었으면 `pnpm browser:install`.
   3. `pnpm browser:test`(또는 `browser:check`)를 돌린다.
-- 기능·연결 순서를 고쳤으면 `browser:test`를 Chrome과 `--firefox` 두 브라우저로, `basic`과 `scenarios` 모두 돌린다.
+- 명령어·연결 순서를 고쳤으면 `browser:test`를 Chrome과 `--firefox` 두 브라우저로, `basic`과 `scenarios` 모두 돌린다.
 - 문서·테스트 도구만 바꿨거나 페이지에서 확인할 수 없는 변경은 브라우저 테스트를 하지 않는다.
 - 테스트 스크립트는 `withBrowser`로 붙고(`connect()` 직접 호출 금지), 탭은 `openPage`/`releasePage`로 다룬다. 일회성 확인 스크립트는 작업용 임시 폴더에 둔다.
 
@@ -146,4 +150,4 @@ main은 client·settings·features를 쓴다
 - 메인 작업 폴더는 `main`에 두고 브랜치를 바꾸지 않는다. 메인 작업 폴더가 detached HEAD이면 사용자가 검토 중이니 그대로 둔다.
 - 새 워크트리에는 `node_modules`가 없으므로 먼저 `pnpm install`을 한다.
 - 테스트 브라우저 락을 다른 작업 폴더가 잡고 있으면 다른 브라우저를 쓰거나 기다린다. 끝난 것을 확인했을 때만 `AHA_LOCK_STEAL=1`로 가져온다.
-- 공용 코드(`platform/`·`settings/` 등) 변경은 먼저 작은 브랜치로 `main`에 넣고, 다른 세션은 rebase해 받는다. 상세는 `docs/worktree-review.md`.
+- 공용 코드(`platform/`·`common/`·`client.js` 등) 변경은 먼저 작은 브랜치로 `main`에 넣고, 다른 세션은 rebase해 받는다. 상세는 `docs/worktree-review.md`.

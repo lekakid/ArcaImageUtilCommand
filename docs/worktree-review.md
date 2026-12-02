@@ -21,5 +21,5 @@ git switch main                   # 다 봤으면 main으로 돌아온다
 
 ## 머지 충돌 줄이기
 
-- 스쿼시 머지 전에 `main`을 rebase해 `src/features/index.js`·`FEATURE.md` 등의 충돌을 브랜치 쪽에서 푼다.
-- 여러 기능이 함께 쓰는 코드(`platform/`·`settings/` 등)를 바꿔야 하면 그 변경을 먼저 작은 브랜치로 `main`에 넣는다. 다른 세션은 rebase해 받는다. 두 세션이 같은 공용 파일을 동시에 고치지 않는다.
+- 스쿼시 머지 전에 `main`을 rebase해 `src/main.js`의 `COMMANDS`·`FEATURE.md` 등의 충돌을 브랜치 쪽에서 푼다.
+- 여러 기능이 함께 쓰는 코드(`platform/`·`common/`·`client.js` 등)를 바꿔야 하면 그 변경을 먼저 작은 브랜치로 `main`에 넣는다. 다른 세션은 rebase해 받는다. 두 세션이 같은 공용 파일을 동시에 고치지 않는다.

@@ -4,7 +4,7 @@
 
 ## 빌드
 
-- 번들러: Vite + `vite-plugin-monkey`. 저장소 루트에 `vite.config.js`·`userscript.meta.js`·`jsconfig.json`이 있고 진입점은 `src/main.js`다. 기능 폴더의 CSS는 JS에서 import하면 빌드 시 스크립트에 함께 묶인다.
+- 번들러: Vite + `vite-plugin-monkey`. 저장소 루트에 `vite.config.js`·`userscript.meta.js`·`jsconfig.json`이 있고 진입점은 `src/main.js`다. 명령어 파일의 CSS는 JS에서 import하면 빌드 시 스크립트에 함께 묶인다.
 - 유저스크립트 헤더(`==UserScript==`)는 `userscript.meta.js`에서 정의하고 `vite.config.js`가 플러그인에 넘긴다.
   - `@updateURL`·`@downloadURL`은 배포 빌드에만 넣는다(최신 Release의 `ImageUtilCommand.meta.js`·`ImageUtilCommand.user.js`). 디버그 빌드·개발 서버로 설치한 것이 배포본으로 바뀌지 않게 하기 위해서다.
   - 배포 빌드는 `metaFileName`으로 `ImageUtilCommand.meta.js`도 만든다.
