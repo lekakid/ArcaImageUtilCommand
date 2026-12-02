@@ -1,7 +1,7 @@
 # AGENT.md
 
 이 저장소(`lekakid/ArcaImageUtilCommand`)에는 아카라이브(`https://arca.live/b/*`)의 이미지 명령어 유저스크립트 **이미지 유틸 커맨드**(옛 아카에센셜)가 있다.
-명령어 엔진 **아카커맨드**는 다른 저장소(`ArcaCommand/arca-command-core`)에 있고, 이 스크립트와는 npm 패키지 `arca-command-client`의 메시지로만 이어진다.
+명령어 엔진 **아카커맨드**는 다른 저장소(`ArcaCommand/arca-command-core`)에 있고, 이 스크립트와는 npm 패키지 `arca-command-client`의 메시지로만 연결된다.
 이 파일은 이 프로젝트에서 작업하는 에이전트(Claude 등)와 사람이 따라야 할 **구현 규칙**을 모은다.
 
 ## 문서 구성과 관계
@@ -55,10 +55,10 @@
 
 ```
 src/
-├─ main.js           # 진입점: Tampermonkey 메뉴(setupClientMenu)·안내 띠(setupClientNotice) → client.ready를 기다림 → 해당 페이지에서 켜진 기능만 실행 → 설정 탭 등록, 설정이 바뀌면 그 기능만 켜고 끔
+├─ main.js           # 진입점: Tampermonkey 메뉴(setupClientMenu)·안내 배너(setupClientNotice) → client.ready를 기다림 → 해당 페이지에서 켜진 기능만 실행 → 설정 탭 등록, 설정이 바뀌면 그 기능만 켜고 끔
 ├─ client.js         # 이 스크립트의 아카커맨드 클라이언트(createClient)와 PAGE. 기능·settings는 이것만 쓴다
 ├─ features/
-│  ├─ index.js       # 기능 목록(레지스트리)과 기능 규격 타입
+│  ├─ index.js       # 기능 목록(레지스트리)과 기능 스펙 타입
 │  └─ <기능-id>/
 │     ├─ index.js    # 기능 정의
 │     ├─ style.css   # 필요할 때만
@@ -69,8 +69,8 @@ src/
    └─ index.js       # 아카커맨드 설정 화면에 이 스크립트의 탭을 등록 (client.registerSettings, 기능 목록 → SettingsItem, 값은 store.js)
 ```
 
-- 이름: 화면에 보이는 이름은 `이미지 유틸 커맨드`, 클라이언트 id(`client.js`·`settings/index.js`·시작 지연 장치)는 `image-util-command`, 로그 접두어는 `[ImageUtilCommand]`, 빌드 파일은 `ImageUtilCommand.user.js`, 패키지 이름(`package.json`의 `name`)은 `arca-image-util-command`, 머리글은 `@name ArcaImageUtilCommand`·`@namespace LeKAKiD`(아카커맨드와 같은 namespace)다.
-- 설명은 `package.json`의 `description`과 머리글 `@description`(`userscript.meta.js`)에 같은 글로 둔다: `아카라이브 커맨드에서 이미지 관련 명령어 구현 스크립트`. 바꿀 때는 둘을 함께 고친다(디버그 빌드의 머리글에만 ` (디버그 빌드)`를 붙인다).
+- 이름: 화면에 보이는 이름은 `이미지 유틸 커맨드`, 클라이언트 id(`client.js`·`settings/index.js`·디버그 게이트)는 `image-util-command`, 로그 접두어는 `[ImageUtilCommand]`, 빌드 파일은 `ImageUtilCommand.user.js`, 패키지 이름(`package.json`의 `name`)은 `arca-image-util-command`, 헤더는 `@name ArcaImageUtilCommand`·`@namespace LeKAKiD`(아카커맨드와 같은 namespace)다.
+- 설명은 `package.json`의 `description`과 헤더 `@description`(`userscript.meta.js`)에 같은 글로 둔다: `아카라이브 커맨드에서 이미지 관련 명령어 구현 스크립트`. 바꿀 때는 둘을 함께 고친다(디버그 빌드의 헤더에만 ` (디버그 빌드)`를 붙인다).
 
 ### 폴더 사이 import 방향
 
@@ -81,15 +81,15 @@ main은 client·settings·features를 쓴다
 ```
 
 - 오른쪽은 왼쪽을 가져다 쓸 수 있고, 반대로는 쓰지 않는다.
-- 명령어·설정 탭 등록, 페이지 종류(`client.page`, `PAGE`)·테마(`client.isDark()`)·화면 호스트 속성(`client.hostAttribute`)·알림(`client.toast`)·그림 올리기(`client.upload`)·본문 넣기(`client.insertHtml`)·실행 취소 단계(`client.saveUndo`)·설정 화면 열기(`client.openSettings`)는 모두 `client.js`의 `client`로 쓴다.
-- 기능에 아카라이브 지식(선택자·에디터 등)이 새로 필요하면 기능에 넣지 말고 아카커맨드 저장소에서 `site/`·`host.js`의 `services`·`arca-command-client`에 기능을 더한 뒤, 새 `arca-command-client`를 받아 쓴다. 옛 아카커맨드에는 없을 수 있으므로 `client.supports(이름)`로 가린다("스크립트 사이 규약").
+- 명령어·설정 탭 등록, 페이지 종류(`client.page`, `PAGE`)·테마(`client.isDark()`)·섀도 호스트 속성(`client.hostAttribute`)·토스트(`client.toast`)·이미지 업로드(`client.upload`)·본문 넣기(`client.insertHtml`)·실행 취소 단계(`client.saveUndo`)·설정 화면 열기(`client.openSettings`)는 모두 `client.js`의 `client`로 쓴다.
+- 기능에 아카라이브 지식(선택자·에디터 등)이 새로 필요하면 기능에 넣지 말고 아카커맨드 저장소에서 `site/`·`host.js`의 `services`·`arca-command-client`에 기능을 더한 뒤, 새 `arca-command-client`를 받아 쓴다. 옛 아카커맨드에는 없을 수 있으므로 `client.supports(이름)`로 가린다("스크립트 사이 프로토콜").
 - 기능끼리는 import하지 않는다. 예외는 의존 모듈이다: 기능 정의에 `requires: ['<id>']`를 적은 기능만 `features/<id>/api.js`를 import한다. 의존 모듈 안에서는 자기 파일을 직접 쓴다.
 - 새 파일은 **그 파일이 가져다 쓰는 것 중 가장 오른쪽 폴더와 같거나 더 오른쪽**에 둔다.
 - 같은 파일 안에 왼쪽 폴더에 둘 부분과 오른쪽 폴더에 둘 부분이 섞이면 나눈다.
 
-### 기능 규격
+### 기능 스펙
 
-각 기능의 `index.js`는 아래 객체 하나를 `export default`로 내보낸다. 타입 정의는 `src/features/index.js`에 있다(아카커맨드를 쓰는 다른 기능 쪽 스크립트도 같은 뼈대를 가진다).
+각 기능의 `index.js`는 아래 객체 하나를 `export default`로 내보낸다. 타입 정의는 `src/features/index.js`에 있다(아카커맨드를 쓰는 다른 기능 쪽 스크립트도 같은 구조를 가진다).
 
 ```js
 export default {
@@ -104,7 +104,7 @@ export default {
     { key: 'domain', label: '링크 주소', description: '…', type: 'select', default: 'x.com',
       choices: [{ value: 'x.com', label: 'x.com' }, { value: 'twitter.com', label: 'twitter.com' }] },
   ],
-  actions: [           // 설정 화면의 동작 버튼 (없으면 생략). 값을 저장하지 않는다. run이 돌려준 글자를 안내에 보인다
+  actions: [           // 설정 화면의 동작 버튼 (없으면 생략). 값을 저장하지 않는다. run이 돌려준 문자열을 안내에 보인다
     { key: 'refresh', label: '…', description: '…', busyText: '…', async run() { return '끝난 뒤 안내'; } },
   ],
   run(ctx) {},          // ctx.page = client.page { type, channel, articleId } (아카커맨드가 판별), ctx.signal = 정리 신호, ctx.options = 세부 설정 값
@@ -113,16 +113,16 @@ export default {
 
 - 페이지 종류(`client.js`의 `PAGE`, 판별은 아카커맨드의 `site/page.js`): `list`(글 목록), `article`(글 보기), `write`(글쓰기), `edit`(글 수정), `other`(그 밖). 주소 형태로만 판별한다.
 - `main.js`는 `settings/store.js`의 `isFeatureEnabled`로 켜진 기능 중 `requires`의 기능도 모두 켜진 것만 목록 순서대로 하나씩 실행하고, 한 기능에서 오류가 나도 다음 기능은 계속 실행한다.
-- **의존 모듈**(`library: true`, 예: `members`)은 여러 기능이 함께 쓰는 데이터·도구를 `api.js`로 준다. 스스로 켜고 끄지 않아 늘 켜진 것으로 보고(`isFeatureEnabled`가 참), 설정 화면에서는 왼쪽 목록의 `의존 모듈` 묶음에 `사용` 스위치 없이 보이고, 상세에는 설명·`actions`·세부 설정만 둔다(그 모듈을 쓰는 명령어 목록은 보이지 않는다). 명령어 상세에는 `requires`로 `쓰는 모듈` 칩을 보인다. 할 일이 없으면 `run`을 두지 않는다. `features/index.js` 목록에서는 쓰는 기능 뒤에 둔다.
-- 설정이 바뀌면 새로 고침 없이 그 기능만 다시 다룬다(다른 탭에도 반영). 끄면 그 기능의 `ctx.signal`만 abort하고, 켜면 `run()`을 다시 부르고, 세부 설정을 바꾸면 abort 뒤 새 값으로 `run()`을 다시 부른다.
+- **의존 모듈**(`library: true`, 예: `members`)은 여러 기능이 함께 쓰는 데이터·도구를 `api.js`로 준다. 스스로 켜고 끄지 않아 늘 켜진 것으로 보고(`isFeatureEnabled`가 참), 설정 화면에서는 왼쪽 목록의 `의존 모듈` 그룹에 `사용` 스위치 없이 보이고, 상세에는 설명·`actions`·세부 설정만 둔다(그 모듈을 쓰는 명령어 목록은 보이지 않는다). 명령어 상세에는 `requires`로 `쓰는 모듈` 칩을 보인다. 할 일이 없으면 `run`을 두지 않는다. `features/index.js` 목록에서는 쓰는 기능 뒤에 둔다.
+- 설정이 바뀌면 새로 고침 없이 그 기능만 다시 다룬다(다른 탭에도 반영). 끄면 그 기능의 `ctx.signal`만 abort하고, 켜면 `run()`을 다시 호출하고, 세부 설정을 바꾸면 abort 뒤 새 값으로 `run()`을 다시 호출한다.
 - 세부 설정은 기능이 저장소를 직접 읽지 않고 `ctx.options`로만 받는다. 값이 바뀌면 위처럼 다시 실행되므로, 기능은 실행 중에 값이 바뀌는 경우를 다루지 않아도 된다.
-- 설정 화면(아카커맨드 `command/settings/`)은 `options` 규격만 보고 그린다. 새 종류의 입력(숫자 등)이 필요하면 아카커맨드 저장소에서 설정 화면을 먼저 넓히고, 이 저장소의 `settings/store.js`의 `isValid`를 맞춘다.
-- 설정 화면은 값을 직접 저장하지 않는다. 엔진을 쓰는 스크립트마다 GM 저장소가 따로라서, 화면은 스크립트가 등록한 함수로만 값을 읽고 바꾼다(`client.registerSettings`의 함수를 아카커맨드가 메시지로 부른다). 그래서 기능 목록(`SettingsItem`)에는 함수를 넣지 않는다(동작은 `runAction(기능 id, 동작 key)`로 부른다). 아카라이브에 대한 것(페이지 이름, 쓸 수 있는 곳 이름)은 `settings/index.js`가 글자로 만들어 넘긴다. 값이 화면 밖(다른 탭)에서 바뀌면 `registerSettings`가 돌려준 `changed()`를 부른다.
+- 설정 화면(아카커맨드 `command/settings/`)은 `options` 스펙만 보고 그린다. 새 종류의 입력(숫자 등)이 필요하면 아카커맨드 저장소에서 설정 화면을 먼저 넓히고, 이 저장소의 `settings/store.js`의 `isValid`를 맞춘다.
+- 설정 화면은 값을 직접 저장하지 않는다. 엔진을 쓰는 스크립트마다 GM 저장소가 따로라서, 화면은 스크립트가 등록한 함수로만 값을 읽고 바꾼다(`client.registerSettings`의 함수를 아카커맨드가 메시지로 호출한다). 그래서 기능 목록(`SettingsItem`)에는 함수를 넣지 않는다(동작은 `runAction(기능 id, 동작 key)`로 호출한다). 아카라이브에 대한 것(페이지 이름, 쓸 수 있는 곳 이름)은 `settings/index.js`가 문자열로 만들어 넘긴다. 값이 화면 밖(다른 탭)에서 바뀌면 `registerSettings`가 돌려준 `changed()`를 호출한다.
 - **기능은 `ctx.signal`(AbortSignal)이 abort되면 흔적 없이 정리돼야 한다.**
-  - `window`·`document` 등 기능 밖의 요소에 붙이는 처리기는 `addEventListener(type, fn, { signal })`로 붙인다(capture면 `{ capture: true, signal }`).
+  - `window`·`document` 등 기능 밖의 요소에 붙이는 핸들러는 `addEventListener(type, fn, { signal })`로 붙인다(capture면 `{ capture: true, signal }`).
   - 페이지에 붙인 요소(피커 호스트 등), `setInterval`, `MutationObserver`는 `signal.addEventListener('abort', …, { once: true })`에서 지우거나 멈춘다.
   - 비동기 콜백(`client.upload` 결과를 받은 뒤 등)은 처음에 `if (signal.aborted) return;`으로 막는다.
-  - 기능이 만든 요소 안에만 붙인 처리기는 요소와 함께 사라지므로 signal이 없어도 된다.
+  - 기능이 만든 요소 안에만 붙인 핸들러는 요소와 함께 사라지므로 signal이 없어도 된다.
 
 ### 새 기능 추가 순서
 
@@ -134,86 +134,85 @@ export default {
 
 빈 파일을 미리 만들어 두지 않는다. 두 개 이상의 기능에서 같은 코드가 필요해지면 옮긴다. 특정 정보를 다루는 것이면 그것을 맡는 의존 모듈(없으면 새로 만든다)에, 그 밖에는 `features/` 밖의 알맞은 폴더("폴더 사이 import 방향")에 둔다. 명령어 체계(키·피커·명령어 줄)에 대한 것이면 이 저장소에 두지 말고 아카커맨드 엔진을 넓힌다.
 
-### 스크립트 사이 규약 (`arca-command-client`)
+### 스크립트 사이 프로토콜 (`arca-command-client`)
 
-규약의 원본과 자세한 규칙은 아카커맨드 저장소의 AGENT.md에 있다. 이 스크립트(클라이언트)가 지킬 것만 적는다.
+프로토콜의 원본과 자세한 규칙은 아카커맨드 저장소의 AGENT.md에 있다. 이 스크립트(클라이언트)가 지킬 것만 적는다.
 
-- `arca-command-client`는 npm 패키지로 받는다(`package.json`의 `dependencies`). 새 버전이 나오면 `pnpm up arca-command-client`로 올리고, 규약 버전(`PROTOCOL`)이 바뀌는 버전(0.x 동안은 minor)이면 아카커맨드도 같은 규약 버전이어야 이어진다.
+- `arca-command-client`는 npm 패키지로 받는다(`package.json`의 `dependencies`). 새 버전이 나오면 `pnpm up arca-command-client`로 올리고, 프로토콜 버전(`PROTOCOL`)이 바뀌는 버전(0.x 동안은 minor)이면 아카커맨드도 같은 프로토콜 버전이어야 연결된다.
 - 메시지는 window의 CustomEvent에 **JSON 문자열만** 싣는다. 그래서 명령어의 후보·`value`·결과는 JSON으로 옮길 수 있는 값만 쓴다("명령어 등록").
-- 아카커맨드가 나중에 더한 호스트 기능은 옛 아카커맨드에 없을 수 있다. 없는 기능은 클라이언트가 보내지 않으므로(`call`은 거절, `fire`는 버림), 꼭 필요하면 `client.supports(이름)`로 미리 보고 다르게 동작한다.
+- 아카커맨드가 나중에 더한 호스트 서비스는 옛 아카커맨드에 없을 수 있다. 없는 기능은 클라이언트가 보내지 않으므로(`call`은 거절, `fire`는 버림), 꼭 필요하면 `client.supports(이름)`로 미리 보고 다르게 동작한다.
 - Tampermonkey 메뉴는 직접 달지 않고 `setupClientMenu(client, { register: GM_registerMenuCommand, unregister: GM_unregisterMenuCommand, signal })`를 쓴다.
-- 아카커맨드가 없거나 규약 버전이 맞지 않을 때의 화면 안내는 `setupClientNotice(client, { never, signal })`로 띄운다(`never`: 다시 보지 않기 값을 이 스크립트의 GM 저장소에). [설치하기]는 기본 주소(`ARCA_COMMAND_INSTALL_URL`, 아카커맨드 최신 Release)를 연다.
+- 아카커맨드가 없거나 프로토콜 버전이 맞지 않을 때의 화면 안내는 `setupClientNotice(client, { never, signal })`로 띄운다(`never`: 다시 보지 않기 값을 이 스크립트의 GM 저장소에). [설치하기]는 기본 주소(`ARCA_COMMAND_INSTALL_URL`, 아카커맨드 최신 Release)를 연다.
 - 다른 스크립트와 기능을 주고받을 때는 라이브러리(`arca-command-client` 0.2.0부터)를 쓴다. 이벤트를 직접 주고받지 않는다. 메시지는 늘 아카커맨드를 거치고, 뜨는 순서·사라짐·버전 비교·안내는 아카커맨드와 `arca-command-client`가 맡는다.
   - 제공은 `client.provide({ name: 'image-util-command/<서비스>', version, methods }, signal)`로 한다. 이름 앞부분은 이 스크립트의 id여야 한다. 받은 인자와 `this.from`은 믿지 말고 모양을 확인해 쓴다.
   - 쓰는 쪽은 `client.use(name)`로 받는다. 꼭 필요한 라이브러리는 `createClient`의 `info.requires`에 적는다. 그러면 없거나 버전이 맞지 않을 때 아카커맨드가 알린다.
   - 인자와 결과는 JSON으로 옮길 수 있는 값만 쓴다. 버전은 caret 규칙으로 맞춘다.
   - 라이브러리를 모르는 옛 아카커맨드에서는 `client.supports('provide')`가 거짓이다.
-  - 자세한 규격은 `arca-command-client`의 README에 있다.
+  - 자세한 스펙은 `arca-command-client`의 README에 있다.
 
 ## 명령어 동작 방식
 
 명령어 엔진은 아카커맨드에 있다. 아래의 `command/`·`site/`·`host.js` 경로는 아카커맨드 저장소의 것이다. 이 절은 아카커맨드 저장소 AGENT.md의 같은 절을 옮긴 것이고, 고칠 때는 그쪽이 원본이다.
 
-아카커맨드에 등록된 기능은 **`/`로 시작하는 명령어**로 부른다. 어디서 `/`를 쳤느냐에 따라 두 가지로 동작한다.
+아카커맨드에 등록된 기능은 **`/`로 시작하는 명령어**로 실행한다. 어디서 `/`를 쳤느냐에 따라 두 가지로 동작한다.
 
 | `/`를 친 곳 | 동작 |
 | --- | --- |
-| 글쓰기 본문(`.fr-element`)·댓글창(`textarea.reply-form-textarea`) | 입력창 없이 **그 자리에서 바로** 동작한다. 예: `/e 키워드` → 커서 아래에 후보 |
-| 입력칸이 아닌 곳 (페이지 본문 등) | 화면 중앙에 **명령어 입력창**(`command/palette/`)이 뜨고 거기에 명령어를 친다 |
-| 그 밖의 입력칸 (검색창·제목 등) | 아무것도 하지 않는다. `/`가 평소처럼 입력된다 |
+| 글쓰기 본문(`.fr-element`)·댓글창(`textarea.reply-form-textarea`) | 팔레트 없이 **그 자리에서 바로** 동작한다. 예: `/e 키워드` → 커서 아래에 후보 |
+| 입력 필드가 아닌 곳 (페이지 본문 등) | 화면 중앙에 **명령어 팔레트**(`command/palette/`)가 뜨고 거기에 명령어를 친다 |
+| 그 밖의 입력 필드 (검색창·제목 등) | 아무것도 하지 않는다. `/`가 평소처럼 입력된다 |
 
-- 바로 동작하는 입력 칸의 선택자는 아카커맨드의 `site/fields.js`에 두고 `host.js`가 `startCommands({ richFields, plainFields })`로 넘긴다. 바로 동작할 입력 칸을 늘릴 때는 `site/fields.js`와 `host.js`만 고친다.
-- 입력 칸에서 명령어는 줄 처음이나 공백 뒤의 `/`, 그리고 **사용자가 직접 친 `/`**에서만 동작한다(`command/field/typed-slash.js`가 마지막 하나를 기억한다). Esc로 닫은 `/`는 잊고, 이어 쳐도·이름 뒤 Enter를 쳐도 아무것도 하지 않는다. 이 검사는 엔진이 하므로 기능은 신경 쓰지 않는다.
+- 바로 동작하는 입력 필드의 선택자는 아카커맨드의 `site/fields.js`에 두고 `host.js`가 `startCommands({ richFields, plainFields })`로 넘긴다. 바로 동작할 입력 필드를 늘릴 때는 `site/fields.js`와 `host.js`만 고친다.
+- 입력 필드에서 명령어는 줄 처음이나 공백 뒤의 `/`, 그리고 **사용자가 직접 친 `/`**에서만 동작한다(`command/field/typed-slash.js`가 마지막 하나를 기억한다). Esc로 닫은 `/`는 잊고, 이어 쳐도·이름 뒤 Enter를 쳐도 아무것도 하지 않는다. 이 검사는 엔진이 하므로 기능은 신경 쓰지 않는다.
   - 테스트 스크립트에서 명령어를 테스트할 때는 `page.keyboard.type`으로 `/`를 친다. `innerHTML`·`value`로 넣은 `/명령어`는 동작하지 않는다.
 - 명령어 이름은 영문 소문자로 하고, 한글 자판 상태로 친 글자(`yt` → `ㅛㅅ`)는 받지 않는다. 한글 이름은 유튜브(`/유튜브`)·트위터(`/트위터`)·환율(`/환율`)·설정(`/설정`)처럼 정한 명령어에만 별명(`aliases`)으로 둔다.
 
 ### 명령어 등록
 
-다른 스크립트는 명령어를 기능의 `run()`에서 `client.registerCommand(정의, signal)`로 **한 번** 등록한다(엔진 안 명령어 `/settings`는 `command/index.js`의 `registerCommand`). 기능이 실행되는 페이지에서만 등록되므로 그 페이지에서만 보인다. 정의 규격(`CommandDef`)은 `arca-command-client`(`node_modules/arca-command-client/src/index.js`)에 있고, 엔진 쪽 규격(아카커맨드 `command/registry.js`)과 같다.
+다른 스크립트는 명령어를 기능의 `run()`에서 `client.registerCommand(정의, signal)`로 **한 번** 등록한다(엔진 안 명령어 `/settings`는 `command/index.js`의 `registerCommand`). 기능이 실행되는 페이지에서만 등록되므로 그 페이지에서만 보인다. 정의 스펙(`CommandDef`)은 `arca-command-client`(`node_modules/arca-command-client/src/index.js`)에 있고, 엔진 쪽 스펙(아카커맨드 `command/registry.js`)과 같다.
 
-- 정의의 함수(`suggest`·`enter`·`pick`·`run`·`picture`)는 기능 쪽에 남고 아카커맨드가 메시지로 부른다(`command/bridge.js`). 그래서 **후보(`Candidate`)·`value`·결과는 JSON으로 옮길 수 있는 값**만 쓴다(함수·DOM·Map 금지, `value`를 견줄 때도 같은 객체라고 기대하지 않는다). `suggest`는 Promise를 돌려줘도 된다.
+- 정의의 함수(`suggest`·`enter`·`pick`·`run`·`picture`)는 기능 쪽에 남고 아카커맨드가 메시지로 호출한다(`command/bridge.js`). 그래서 **후보(`Candidate`)·`value`·결과는 JSON으로 옮길 수 있는 값**만 쓴다(함수·DOM·Map 금지, `value`를 비교할 때도 같은 객체라고 기대하지 않는다). `suggest`는 Promise를 돌려줘도 된다.
 
-- **기능은 입력 칸의 키를 직접 받지 않는다.** 키·한글 조합·직접 친 `/`·옵션 줄·명령어 목록·후보 목록·격자·두 번째 단계·글자 바꾸기는 입력 칸 실행부(`command/field/index.js`)가 한 피커로 맡는다. 기능은 아래 콜백으로 무엇을 보일지·무엇을 할지만 정한다. 엔진에 없는 동작이 필요하면 기능에서 키를 받지 말고 엔진(규격)을 넓힌다.
-- `places`: 쓸 곳. `body`(본문 등 HTML을 넣는 칸), `comment`(댓글창 등 글자만 넣는 칸), `palette`(명령어 입력창). 기능 정의의 `places`에도 같게 적는다.
-- `description`은 입력 칸 명령어 목록의 설명, `paletteDescription`은 명령어 입력창에서만 다르게 보일 설명이다. `glyph`는 명령어 목록의 이모지.
-- `usage`는 입력 칸에서 이름을 끝까지 쳤을 때 상태줄에 보일 쓰는 법이다. 받는 것은 `args`로 앞에 붙여 보이므로(`command-line.js`의 `usageText`) `usage`에는 그 밖의 것(`Enter 격자 피커` 등)만 쓰고 `<이름>` 같은 표기는 쓰지 않는다. 명령어 입력창에는 보이지 않는다.
-- 채우기: 인자 없이 이름 뒤 Enter로만 실행하는 명령어(`/d`·`/settings`)는 `noArgs: true`(목록에서 고르면 이름을 채우고 바로 `enter`), 인자 없이 `/<이름>`만으로도 되는 명령어(`/e`·`/tw`의 격자 피커, `/cc`의 기준 환율)는 `optionalArgs: true`(**공백 없이** 이름만 채움), 둘 다 아니면 `/<이름> `까지 채워 인자를 이어 치게 한다. 플래그를 채울 때도 값을 받는 플래그이거나 인자가 꼭 필요한 명령어일 때만 뒤에 공백을 넣는다. 명령어 입력창의 Tab 채우기도 인자가 없는 명령어(`suggest`·`args`가 없는 것)는 공백을 넣지 않는다.
-- `suggest({ args, flags, view })`: 후보. `view`는 `list`(입력 칸에서 인자를 치는 동안·Enter로 연 목록), `grid`(격자. `args`가 검색어), `palette`(명령어 입력창). 후보 배열(`Candidate`: `label`·`detail`·`chip`·`hit`·`glyph`·`picture`·`value`·`options`), 격자에서 검색어가 없을 때 묶은 후보 `{ groups }`, 후보 대신 보일 사유 `{ hint }` 중 하나를 돌려준다. 입력 칸에서는 인자를 공백 없는 한 덩어리로 치는 동안만 부른다(뒤에 공백을 치면 닫힌다).
-- `enter`: 입력 칸에서 인자 없이 Enter를 쳤을 때(`/tw`, `/tw -g`, `/tw `). `'list'`는 인자 없는 `suggest` 결과를 목록으로(`/cc` 기준 환율, `/cut` 상태), `'grid'`는 검색창과 격자(`/e`·`/tw`), 함수면 그것을 부른다(`/d` 편집기, `/settings`). 이름만 친 동안에는 어느 명령어도 자기 목록을 띄우지 않고 명령어 목록이 같은 모양으로 보인다.
-- `pick(choice, ctx)`: 입력 칸에서 후보를 골랐을 때. `run({ args, flags, choice })`: 명령어 입력창에서 실행했을 때(입력창을 닫은 뒤).
-- `enter` 함수와 `pick`은 할 일을 **값으로 돌려준다**: `{ write: 글자 | { html, text } }`(명령어 글자를 바꿔 쓰기. html은 본문, text는 댓글창), `{ remove: true }`(지우기. 본문에서 줄이 비면 이어 쓸 수 있게 `<br>`을 되살린다), `{ open: 'list' | 'grid' }`. Promise여도 된다. 명령어 글자가 그 사이 바뀌었으면 엔진은 쓰지 않는다.
-- 입력 칸을 직접 다뤄야 하는 경우(대화문 편집기처럼 그 자리에 표를 넣기)에만 `ctx.target()`을 **부른 그때(동기로)** 불러 명령어 글자의 자리(`field`·`node`·`start`·`end`·`intact()`·`remove()`·`caretToEnd()`)를 받는다. 페이지 DOM은 스크립트끼리 함께 보므로 그 뒤로는 DOM을 직접 고친다. 에디터에 넣기·실행 취소 단계는 `client.insertHtml`·`client.saveUndo`로 한다(에디터는 아카커맨드가 안다). 엔진 쪽 `FieldContext`의 `spot`·`write()` 등은 엔진 안 명령어(`/settings`)만 쓴다.
-- 후보를 고른 뒤 한 번 더 골라야 하면(예: 멤버의 서브 계정) 후보에 `options`를 넣는다. 둘 이상이면 고를 때 목록이 그것으로 바뀌고(격자에서 왔으면 명령어 아래 목록으로), Esc는 앞 단계(목록이나 격자)로 돌아간다. `pick`·`run`에는 고른 두 번째 단계 후보가 온다.
-- 목록을 둔 채 고르는 동작(트위터 열기 등)은 `list.ctrlEnter`에 설명을 적으면 Ctrl+Enter로 `pick(choice, { ctrl: true })`를 부르고 목록을 닫지 않는다. 없으면 Ctrl+Enter는 사이트에 넘어간다(댓글 등록 등).
-- `list`: 입력 칸 목록·격자의 글자. `title`(접근성), `placeholder`(격자 검색창), `empty`(후보가 없을 때), `verb`(상태줄의 `Enter 첫 후보 <verb>`, 기본 `넣기`).
-- 후보가 서버 데이터에 달렸으면(`/cc`의 환율, 멤버 목록) `registerCommand`가 돌려준 `refresh()`를 데이터를 받은 뒤 부른다. 열려 있는 목록·격자·입력창을 다시 맞춘다.
-- 후보에 이모지가 아닌 그림(멤버 프로필 사진 등)을 그리려면 후보의 `picture`에 그림을 찾을 글자(예: 사진 주소)를 넣고, 정의의 `picture(key) → Promise<Blob | null>`가 그림을 준다(메시지로는 base64로 간다). 엔진이 받아서 그리고(`command/ui/picture.js`, 같은 키는 한 번만 받는다), 받기 전·받지 못하면 `glyph`의 첫 이모지를 둔다.
+- **기능은 입력 필드의 키를 직접 받지 않는다.** 키·한글 조합·직접 친 `/`·옵션 바·명령어 목록·후보 목록·그리드·두 번째 단계·텍스트 바꾸기는 입력 필드 핸들러(`command/field/index.js`)가 한 피커로 맡는다. 기능은 아래 콜백으로 무엇을 보일지·무엇을 할지만 정한다. 엔진에 없는 동작이 필요하면 기능에서 키를 받지 말고 엔진(스펙)을 넓힌다.
+- `places`: 쓸 곳. `body`(본문 등 HTML을 넣는 필드), `comment`(댓글창 등 텍스트만 넣는 필드), `palette`(명령어 팔레트). 기능 정의의 `places`에도 같게 적는다.
+- `description`은 입력 필드 명령어 목록의 설명, `paletteDescription`은 명령어 팔레트에서만 다르게 보일 설명이다. `glyph`는 명령어 목록의 이모지.
+- `usage`는 입력 필드에서 이름을 끝까지 쳤을 때 상태 표시줄에 보일 사용법이다. 받는 것은 `args`로 앞에 붙여 보이므로(`command-line.js`의 `usageText`) `usage`에는 그 밖의 것(`Enter 그리드 피커` 등)만 쓰고 `<이름>` 같은 표기는 쓰지 않는다. 명령어 팔레트에는 보이지 않는다.
+- 자동 완성: 인자 없이 이름 뒤 Enter로만 실행하는 명령어(`/d`·`/settings`)는 `noArgs: true`(목록에서 고르면 이름을 채우고 바로 `enter`), 인자 없이 `/<이름>`만으로도 되는 명령어(`/e`·`/tw`의 그리드 피커, `/cc`의 기준 환율)는 `optionalArgs: true`(**공백 없이** 이름만 채움), 둘 다 아니면 `/<이름> `까지 채워 인자를 이어 치게 한다. 플래그를 채울 때도 값을 받는 플래그이거나 인자가 꼭 필요한 명령어일 때만 뒤에 공백을 넣는다. 명령어 팔레트의 Tab 자동 완성도 인자가 없는 명령어(`suggest`·`args`가 없는 것)는 공백을 넣지 않는다.
+- `suggest({ args, flags, view })`: 후보. `view`는 `list`(입력 필드에서 인자를 치는 동안·Enter로 연 목록), `grid`(그리드. `args`가 검색어), `palette`(명령어 팔레트). 후보 배열(`Candidate`: `label`·`detail`·`chip`·`hit`·`glyph`·`picture`·`value`·`options`), 그리드에서 검색어가 없을 때 그룹으로 나눈 후보 `{ groups }`, 후보 대신 보일 힌트 `{ hint }` 중 하나를 돌려준다. 입력 필드에서는 인자를 공백 없는 토큰 하나로 치는 동안만 호출한다(뒤에 공백을 치면 닫힌다).
+- `enter`: 입력 필드에서 인자 없이 Enter를 쳤을 때(`/tw`, `/tw -g`, `/tw `). `'list'`는 인자 없는 `suggest` 결과를 목록으로(`/cc` 기준 환율, `/cut` 상태), `'grid'`는 검색창과 그리드(`/e`·`/tw`), 함수면 그것을 호출한다(`/d` 에디터, `/settings`). 이름만 친 동안에는 어느 명령어도 자기 목록을 띄우지 않고 명령어 목록이 같은 모양으로 보인다.
+- `pick(choice, ctx)`: 입력 필드에서 후보를 골랐을 때. `run({ args, flags, choice })`: 명령어 팔레트에서 실행했을 때(팔레트를 닫은 뒤).
+- `enter` 함수와 `pick`은 할 일을 **값으로 돌려준다**: `{ write: 문자열 | { html, text } }`(명령어 텍스트를 바꿔 쓰기. html은 본문, text는 댓글창), `{ remove: true }`(지우기. 본문에서 줄이 비면 이어 쓸 수 있게 `<br>`을 되살린다), `{ open: 'list' | 'grid' }`. Promise여도 된다. 명령어 텍스트가 그 사이 바뀌었으면 엔진은 쓰지 않는다.
+- 입력 필드를 직접 다뤄야 하는 경우(대화문 에디터처럼 그 자리에 표를 넣기)에만 `enter`·`pick`이 **호출된 그때(동기로)** `ctx.target()`을 호출해 명령어 텍스트의 위치(`field`·`node`·`start`·`end`·`intact()`·`remove()`·`caretToEnd()`)를 받는다. 페이지 DOM은 스크립트끼리 함께 보므로 그 뒤로는 DOM을 직접 고친다. 에디터에 넣기·실행 취소 단계는 `client.insertHtml`·`client.saveUndo`로 한다(에디터는 아카커맨드가 안다). 엔진 쪽 `FieldContext`의 `spot`·`write()` 등은 엔진 안 명령어(`/settings`)만 쓴다.
+- 후보를 고른 뒤 한 번 더 골라야 하면(예: 멤버의 서브 계정) 후보에 `options`를 넣는다. 둘 이상이면 고를 때 목록이 그것으로 바뀌고(그리드에서 왔으면 명령어 아래 목록으로), Esc는 앞 단계(목록이나 그리드)로 돌아간다. `pick`·`run`에는 고른 두 번째 단계 후보가 온다.
+- 목록을 둔 채 고르는 동작(트위터 열기 등)은 `list.ctrlEnter`에 설명을 적으면 Ctrl+Enter로 `pick(choice, { ctrl: true })`를 호출하고 목록을 닫지 않는다. 없으면 Ctrl+Enter는 사이트에 넘어간다(댓글 등록 등).
+- `list`: 입력 필드 목록·그리드의 문구. `title`(접근성), `placeholder`(그리드 검색창), `empty`(후보가 없을 때), `verb`(상태 표시줄의 `Enter 첫 후보 <verb>`, 기본 `넣기`).
+- 후보가 서버 데이터에 달렸으면(`/cc`의 환율, 멤버 목록) `registerCommand`가 돌려준 `refresh()`를 데이터를 받은 뒤 호출한다. 열려 있는 목록·그리드·팔레트를 다시 맞춘다.
+- 후보에 이모지가 아닌 이미지(멤버 프로필 사진 등)를 그리려면 후보의 `picture`에 이미지를 찾을 문자열(예: 사진 주소)을 넣고, 정의의 `picture(key) → Promise<Blob | null>`가 이미지를 준다(메시지로는 base64로 간다). 엔진이 받아서 그리고(`command/ui/picture.js`, 같은 키는 한 번만 받는다), 받기 전·받지 못하면 `glyph`의 첫 이모지를 둔다.
 
 ### 플래그(옵션)와 받는 것
 
 - 플래그는 `-[a-z]`로 쓰고 **이름 바로 뒤에만** 둔다. 묶어 쓰기(`-gs`)와 값 받기(`-n 3`, 묶음에서는 마지막 글자만)를 받고, `--` 뒤는 인자다. 문법과 파서는 `command/command-line.js` 한 곳에만 두고, 기능이 플래그를 직접 정규식으로 읽지 않는다. 기능은 `suggest`·`ctx`·`run`의 `flags`(친 플래그)·`args`(플래그를 뺀 인자)로만 받는다.
-- 명령어 정의에 `flags: [{ key, description, value? }]`를 적으면 입력창 목록·명령어 목록이 이것만 보고 플래그 목록과 옵션 줄의 칩(`-g`)을 그린다. `-`를 치는 동안(`/tw -`·`/tw -g`, 공백 전)은 더 쓸 옵션을 고르게 하고, 잘못 썼으면 후보 대신 사유를 보이고 실행하지 않는다.
-- 옵션 안내는 상태줄에 쓰지 않고 **옵션 줄**(`command/ui/flag-line.js`, 목록과 상태줄 사이)에 칩으로 보인다(`command-line.js`의 `flagLine`). 칩에는 글자(`-g`, `-n <개수>`)만 쓰고 설명은 `-`를 친 뒤의 옵션 목록에만 둔다. 인자를 받는 명령어는 정의에 `args: { label: '검색어', type: '이름 | 기수 | 별명' }`를 적어 옵션 아래 줄에 `검색어 [이름 | 기수 | 별명]`처럼 보이게 한다. 화면에는 '인자'라는 말을 쓰지 않는다(코딩을 모르는 사람에게 어려운 말이다). `label`은 명령어마다 하는 일(검색어·금액·장수)로, `type`은 넣을 것(이름 | 기수 | 별명, 예: 1500원, 숫자)으로 괄호 없이, 여러 가지는 ' | '로 나눠 쓴다. 잘못 쓴 사유도 옵션 줄에 두고, 상태줄은 다음에 칠 것과 키만 보인다. 없는 옵션(`-x`)은 오류로 막지 않고 무시한 채 실행하며, 옵션 줄의 경고색 칩으로만 알린다(`unknown`). 실행을 막는 오류는 두 번 쓴 옵션·값이 빠진 옵션뿐이다.
-- 이름(과 옵션) 뒤에 공백을 친 인자 입력 단계(`/tw `)에서는 목록이 닫히지 않고 상태줄에 `${args.label} 입력 · ${usage}`(예: `검색어 입력 · Enter 격자 피커`)를, 옵션 줄에 옵션을 더 쓸 수 있는지를 보인다. 이 단계의 Enter도 `enter`다.
-- 플래그가 없는 명령어는 이름 뒤 글자를 모두 인자로 본다.
+- 명령어 정의에 `flags: [{ key, description, value? }]`를 적으면 팔레트 목록·명령어 목록이 이것만 보고 플래그 목록과 옵션 바의 칩(`-g`)을 그린다. `-`를 치는 동안(`/tw -`·`/tw -g`, 공백 전)은 더 쓸 옵션을 고르게 하고, 잘못 썼으면 후보 대신 힌트를 보이고 실행하지 않는다.
+- 옵션 안내는 상태 표시줄에 쓰지 않고 **옵션 바**(`command/ui/flag-line.js`, 목록과 상태 표시줄 사이)에 칩으로 보인다(`command-line.js`의 `flagLine`). 칩에는 텍스트(`-g`, `-n <개수>`)만 쓰고 설명은 `-`를 친 뒤의 옵션 목록에만 둔다. 인자를 받는 명령어는 정의에 `args: { label: '검색어', type: '이름 | 기수 | 별명' }`를 적어 옵션 아래 줄에 `검색어 [이름 | 기수 | 별명]`처럼 보이게 한다. 화면에는 '인자'라는 말을 쓰지 않는다(코딩을 모르는 사람에게 어려운 말이다). `label`은 명령어마다 하는 일(검색어·금액·장수)로, `type`은 넣을 것(이름 | 기수 | 별명, 예: 1500원, 숫자)으로 괄호 없이, 여러 가지는 ' | '로 나눠 쓴다. 잘못 쓴 오류 메시지도 옵션 바에 두고, 상태 표시줄은 다음에 칠 것과 키만 보인다. 없는 옵션(`-x`)은 오류로 막지 않고 무시한 채 실행하며, 옵션 바의 경고색 칩으로만 알린다(`unknown`). 실행을 막는 오류는 두 번 쓴 옵션·값이 빠진 옵션뿐이다.
+- 이름(과 옵션) 뒤에 공백을 친 인자 입력 단계(`/tw `)에서는 목록이 닫히지 않고 상태 표시줄에 `${args.label} 입력 · ${usage}`(예: `검색어 입력 · Enter 그리드 피커`)를, 옵션 바에 옵션을 더 쓸 수 있는지를 보인다. 이 단계의 Enter도 `enter`다.
+- 플래그가 없는 명령어는 이름 뒤 텍스트를 모두 인자로 본다.
 - 세부 설정을 한 번만 바꿔 쓰는 용도(예: `/tw -g` 졸업 멤버도 검색)에 쓴다. 설정과 같은 값이면 아무것도 바꾸지 않고 오류로도 보지 않는다.
-
 
 ## 화면(UI) 규칙
 
-사이트 위에 띄우는 화면(명령어 입력창·피커·설정 화면·알림, 다른 스크립트의 대화문 편집기 등)의 규칙이다. 아카커맨드와 그것을 쓰는 스크립트가 같은 규칙을 따르고, **원본은 아카커맨드 저장소(ArcaCommandCore)의 AGENT.md**다. 규칙을 바꿀 때는 그쪽을 먼저 고치고 이 절을 맞춘다. 홀로라이브 커맨드 저장소의 대화문 명령어(`/d`, `src/features/dialogue-command/`)를 다듬으며 정한 것이 기준이므로, 헷갈리면 그 코드를 본다. 새 화면은 처음부터 따르고, 기존 화면은 고칠 때 맞춘다. Shadow DOM·`stopKeyLeaks` 규칙은 "빌드 구조"에 있다.
+사이트 위에 띄우는 화면(명령어 팔레트·피커·설정 화면·토스트, 다른 스크립트의 대화문 에디터 등)의 규칙이다. 아카커맨드와 그것을 쓰는 스크립트가 같은 규칙을 따르고, **원본은 아카커맨드 저장소(ArcaCommandCore)의 AGENT.md**다. 규칙을 바꿀 때는 그쪽을 먼저 고치고 이 절을 맞춘다. 홀로라이브 커맨드 저장소의 대화문 명령어(`/d`, `src/features/dialogue-command/`)를 다듬으며 정한 것이 기준이므로, 헷갈리면 그 코드를 본다. 새 화면은 처음부터 따르고, 기존 화면은 고칠 때 맞춘다. Shadow DOM·`stopKeyLeaks` 규칙은 "빌드 구조"에 있다.
 
 ### 색·글꼴
 
-- 색은 `--aha-*` 변수로만 쓴다. 변수의 밝은 값·어두운 값은 **`arca-command-client`의 `THEME_CSS` 한 곳에만** 두고, 화면은 Shadow DOM 스타일 맨 앞에 붙인다(`<style>${THEME_CSS}${css}</style>`. 아카커맨드는 `arca-command-client/theme`에서, 기능 쪽은 `arca-command-client`에서 가져온다). 화면 CSS의 `:host`에는 색 변수·`all`·`color-scheme`을 다시 쓰지 않고, 색이 아닌 값(피커의 `--aha-cols` 등)만 둔다. 호스트의 `data-theme`은 **열 때마다** 정한다: 기능의 화면은 `client.isDark()`, 아카커맨드의 화면은 `isDarkPage()`(`site/theme.js`). 열려 있는 동안의 변경은 아카커맨드(`host.js`)가 부른 `followSiteTheme()`이 공개 속성(`data-arca-command`)이 달린 호스트를 모두 찾아 바꾸므로, 호스트에는 반드시 이 속성을 단다(기능은 `client.hostAttribute`로 단다. 화면이 따로 감시하지 않는다). 명령어 엔진의 화면은 엔진의 `createHost`·`applyHostTheme`(`command/config.js`)로 같은 일을 하고, 속성 이름과 `isDark`는 `host.js`가 `startCommands`로 넘긴다.
-- 그래서 이름이 같은 변수는 어느 스크립트의 화면에서나 같은 값이다. 쓰임이 다르면 값을 바꾸지 말고 변수를 나눈다(예: 대화상자 `--aha-shadow`, 떠 있는 목록 `--aha-shadow-float`).
+- 색은 `--aha-*` 변수로만 쓴다. 변수의 밝은 값·어두운 값은 **`arca-command-client`의 `THEME_CSS` 한 곳에만** 두고, 화면은 Shadow DOM 스타일 맨 앞에 붙인다(`<style>${THEME_CSS}${css}</style>`. 아카커맨드는 `arca-command-client/theme`에서, 기능 쪽은 `arca-command-client`에서 가져온다). 화면 CSS의 `:host`에는 색 변수·`all`·`color-scheme`을 다시 쓰지 않고, 색이 아닌 값(피커의 `--aha-cols` 등)만 둔다. 호스트의 `data-theme`은 **열 때마다** 정한다: 기능의 화면은 `client.isDark()`, 아카커맨드의 화면은 `isDarkPage()`(`site/theme.js`). 열려 있는 동안의 변경은 아카커맨드(`host.js`)가 호출한 `followSiteTheme()`이 공개 속성(`data-arca-command`)이 달린 호스트를 모두 찾아 바꾸므로, 호스트에는 반드시 이 속성을 단다(기능은 `client.hostAttribute`로 단다. 화면이 따로 감시하지 않는다). 명령어 엔진의 화면은 엔진의 `createHost`·`applyHostTheme`(`command/config.js`)로 같은 일을 하고, 속성 이름과 `isDark`는 `host.js`가 `startCommands`로 넘긴다.
+- 그래서 이름이 같은 변수는 어느 스크립트의 화면에서나 같은 값이다. 쓰임이 다르면 값을 바꾸지 말고 변수를 나눈다(예: 대화상자 `--aha-shadow`, 플로팅 목록 `--aha-shadow-float`).
 
   | 변수 | 쓰는 곳 |
   | --- | --- |
-  | `--aha-bg` / `--aha-fg` | 대화상자·떠 있는 목록의 배경·글자 |
-  | `--aha-sub` | 설명·안내문·흐린 글자 |
+  | `--aha-bg` / `--aha-fg` | 대화상자·플로팅 목록의 배경·텍스트 |
+  | `--aha-sub` | 설명·안내문·흐린 텍스트 |
   | `--aha-border` | 테두리·구분선 |
-  | `--aha-field` | 입력칸·고르기 항목·`kbd`의 바탕 |
+  | `--aha-field` | 입력 필드·선택 항목·`kbd`의 바탕 |
   | `--aha-side` | 설정 화면 왼쪽 목록의 바탕 |
   | `--aha-hover` | 마우스를 올리거나 포커스한 항목의 바탕 |
   | `--aha-active` | 강조(지금 고른 것·포커스한 항목의 테두리·✓) |
@@ -221,30 +220,30 @@ export default {
   | `--aha-on` / `--aha-track` | 켜짐 표시·스위치 / 꺼진 스위치의 바탕 |
   | `--aha-warn` | 경고 안내문 |
   | `--aha-dim` | 대화상자 뒤를 어둡게 |
-  | `--aha-shadow` / `--aha-shadow-float` | 대화상자의 그림자 / 커서 아래 떠 있는 목록(피커)의 옅은 그림자 |
-  | `--aha-bubble` / `--aha-bubble-fg` | 대화문 편집기의 대사 칸 (글에 들어가는 말풍선과 같은 반투명 파랑 / `--aha-fg`) |
+  | `--aha-shadow` / `--aha-shadow-float` | 대화상자의 그림자 / 커서 아래 플로팅 목록(피커)의 옅은 그림자 |
+  | `--aha-bubble` / `--aha-bubble-fg` | 대화문 에디터의 대사 필드 (글에 들어가는 말풍선과 같은 반투명 파랑 / `--aha-fg`) |
 
 - 사이트 테마 판별은 `isDarkPage()` 한 곳에서만 한다(`<html>`의 `theme-dark`·`theme-light` 클래스를 먼저 보고, 없으면 배경 밝기). 기능 쪽은 그 결과를 `client.isDark()`로 받는다(아카커맨드가 바뀔 때마다 알린다). 화면이 `prefers-color-scheme`이나 사이트 클래스를 직접 보지 않는다.
 - `all: initial`과 `color-scheme`(밝게·어둡게)도 `THEME_CSS`가 정한다. `all`은 `color-scheme`을 되돌리므로 화면 CSS에서 `:host`에 `all`을 다시 쓰지 않는다.
-- 사이트 테마를 알 수 없는 화면(아카커맨드가 없을 때 뜨는 안내 띠)은 색을 직접 쓰지 않고 호스트에 `data-theme="dark"`를 고정으로 달아 어두운 값을 쓴다.
+- 사이트 테마를 알 수 없는 화면(아카커맨드가 없을 때 뜨는 안내 배너)은 색을 직접 쓰지 않고 호스트에 `data-theme="dark"`를 고정으로 달아 어두운 값을 쓴다.
 - 새 색이 필요하면 값을 직접 쓰지 말고 `THEME_CSS`에 변수를 더하고, 어두운 값도 함께 정한다. placeholder 같은 작은 곳도 고정 색 대신 변수(`--aha-sub` 등)를 쓴다.
-- **글에 넣는 내용**(대화문 표처럼 본문에 저장되는 HTML)은 보는 사람의 사이트 테마를 알 수 없고 저장 뒤에는 inline style만 남는다. 그래서 글자색을 정하지 않아 사이트 글자색을 따르게 하고, 배경은 반투명(`rgba(…)`)으로 두어 페이지 배경이 비치게 하며, 흐린 글자는 색 대신 `opacity`로 옅게 한다. 편집기 안의 미리보기·입력칸도 같은 값을 써서 쓸 때와 넣은 뒤의 모양을 맞춘다.
+- **글에 넣는 내용**(대화문 표처럼 본문에 저장되는 HTML)은 보는 사람의 사이트 테마를 알 수 없고 저장 뒤에는 inline style만 남는다. 그래서 글자색을 정하지 않아 사이트 글자색을 따르게 하고, 배경은 반투명(`rgba(…)`)으로 두어 페이지 배경이 비치게 하며, 흐린 텍스트는 색 대신 `opacity`로 옅게 한다. 에디터 안의 미리보기·입력 필드도 같은 값을 써서 쓸 때와 넣은 뒤의 모양을 맞춘다.
 - `:host`는 `all: initial`이라 글꼴·색이 물려받아지지 않는다. 대화상자 밖(backdrop 바로 아래 등)에 따로 띄우는 요소는 `font: 13px/1.4 system-ui, sans-serif`와 `color`를 직접 정한다.
 
 ### 포커스·강조
 
 - 누를 수 있는 것은 `:hover`와 `:focus-visible`을 같은 모양(`border-color: var(--aha-active)` 또는 `--aha-border`, `background: var(--aha-hover)`, `outline: none`)으로 둔다.
 - 목록에서 지금 값은 `aria-selected='true'`로 표시하고 `--aha-active` 글자색(필요하면 ✓)으로 보인다.
-- 따로 숨어 있다 나타나는 작은 아이콘 버튼(✎ 등)보다 **보이는 것 자체를 누르게** 한다(예: 대화문 줄의 이모지를 누르면 멤버 고르기, 이름을 누르면 이름 고치기). 그 요소는 `button`으로 만들어 키보드로도 닿게 한다.
+- 따로 숨어 있다 나타나는 작은 아이콘 버튼(✎ 등)보다 **보이는 것 자체를 누르게** 한다(예: 대화문 줄의 이모지를 누르면 멤버 선택, 이름을 누르면 이름 고치기). 그 요소는 `button`으로 만들어 키보드로도 닿게 한다.
 
 ### 키보드
 
-- 마우스로 되는 것은 모두 키보드로도 된다. 목록·메뉴를 열면 포커스를 그 안(지금 값, 없으면 첫 항목)에 두고, 닫으면 연 자리(대사 칸 등)로 돌려준다.
+- 마우스로 되는 것은 모두 키보드로도 된다. 목록·메뉴를 열면 포커스를 그 안(지금 값, 없으면 첫 항목)에 두고, 닫으면 연 자리(대사 필드 등)로 돌려준다.
 - 버튼의 Enter·Space는 `onKeyDown`에서 직접 `click()`한다. `stopKeyLeaks`가 window에서 키 이벤트를 끊으면 Firefox는 버튼의 기본 동작을 실행하지 않기 때문이다.
-- 고르는 목록(새로 만들지 고칠지 고르기, 줄의 멤버 목록 등)의 키는 같게 둔다: ↑↓·Tab으로 옮기고 끝에서 반대쪽 끝으로 돌며, Enter·Space로 고르고, 숫자 1~9로 그 번째를 바로 고르며, Esc·바깥 클릭으로 닫는다. 숫자로 고를 수 있으면 항목에 그 번호를 보인다.
+- 고르는 목록(새로 만들지 고칠지 선택, 줄의 멤버 목록 등)의 키는 같게 둔다: ↑↓·Tab으로 옮기고 끝에서 반대쪽 끝으로 돌며, Enter·Space로 고르고, 숫자 1~9로 그 번째를 바로 고르며, Esc·바깥 클릭으로 닫는다. 숫자로 고를 수 있으면 항목에 그 번호를 보인다.
 - 대화상자가 열린 동안 Tab은 대화상자 안에서만 돈다(밖의 사이트 요소로 포커스가 나가지 않게).
-- Esc는 **가장 안쪽에 열린 것부터** 하나씩 닫는다(메뉴 → 이름 고치기 칸 → 피커 → 대화상자). 고친 내용이 있는 대화상자는 Esc를 한 번 더 눌러야 닫히고, 그때 안내문에 경고를 보인다. 닫으면 커서를 명령어 뒤로 돌려준다.
-- 입력칸의 평소 키(←→, Shift+Enter 줄바꿈 등)는 그대로 두고, 화면 전용 동작은 수정 키 조합이나 기능 키에 둔다(예: Shift+←→ 멤버 바꾸기, F2 이름 고치기, F3 목록 열기). Tab·Shift+Tab은 칸 사이 이동으로만 쓰고 값을 바꾸는 데 쓰지 않는다. 처음·마지막 칸에서는 화면 밖으로 나가지 않게 그 자리에 둔다.
+- Esc는 **가장 안쪽에 열린 것부터** 하나씩 닫는다(메뉴 → 이름 고치기 필드 → 피커 → 대화상자). 고친 내용이 있는 대화상자는 Esc를 한 번 더 눌러야 닫히고, 그때 안내문에 경고를 보인다. 닫으면 커서를 명령어 뒤로 돌려준다.
+- 입력 필드의 평소 키(←→, Shift+Enter 줄바꿈 등)는 그대로 두고, 화면 전용 동작은 수정 키 조합이나 기능 키에 둔다(예: Shift+←→ 멤버 바꾸기, F2 이름 고치기, F3 목록 열기). Tab·Shift+Tab은 필드 사이 이동으로만 쓰고 값을 바꾸는 데 쓰지 않는다. 처음·마지막 필드에서는 화면 밖으로 나가지 않게 그 자리에 둔다.
 - 브라우저 기본 동작이 있는 키(F3 찾기 등)를 쓰면 `preventDefault()`한다. 한글 조합 중인 키(`e.isComposing`, `keyCode === 229`)는 처리하지 않는다(필요하면 `platform/ime-keys.js`).
 - Ctrl+Enter는 어느 단계에서든 "넣기·다음"처럼 그 화면의 주 동작이다.
 
@@ -252,31 +251,30 @@ export default {
 
 - 대화상자 아래 안내문(`.hint`)에는 **그 단계에서 쓸 수 있는 키**를 `<kbd>` 키 모양 + 짧은 설명으로 보인다(홀로라이브 커맨드 `dialogue-command/editor.js`의 `showHint`처럼 `[키, 설명]` 목록으로 받아 그리고, `Ctrl+Enter`처럼 +로 이은 키는 나눠 그린다). 단계가 바뀌면 안내문도 바꾼다. 키가 많으면 버튼 옆이 아니라 버튼 위 한 줄로 따로 둔다.
 - `kbd` 모양은 홀로라이브 커맨드 `dialogue-command/style.css`의 `.hint kbd`(테두리, 아래 테두리 2px, `--aha-field` 바탕, 11px)와 같게 한다.
-- 키를 바꾸면 안내문과 파일 머리 주석을 함께 고친다.
+- 키를 바꾸면 안내문과 파일 헤더 주석을 함께 고친다.
 
-### 목록·피커를 다시 그릴 때
+### 목록·피커를 리렌더할 때
 
-- 항목을 고르거나 빼서 목록을 다시 그려도 **스크롤·포커스·강조를 그대로 둔다.** 다시 그리기 전 `scrollTop`을 저장했다 되돌리고, 강조만 되살릴 때는 `setActive(i, false)`처럼 스크롤을 옮기지 않는다. 검색해서 고른 경우만 처음 목록으로 돌아간다.
+- 항목을 고르거나 빼서 목록을 리렌더해도 **스크롤·포커스·강조를 그대로 둔다.** 리렌더 전 `scrollTop`을 저장했다 되돌리고, 강조만 되살릴 때는 `setActive(i, false)`처럼 스크롤을 옮기지 않는다. 검색해서 고른 경우만 처음 목록으로 돌아간다.
 - 여러 개를 차례로 고르는 목록은 고른 뒤에도 닫지 않고 검색어만 비우며, 이미 고른 것은 목록에서 빼고, 커서를 고른 것의 다음 항목(마지막이면 이전)에 둔다.
-- 피커를 띄운 쪽 화면을 누르는 동안 피커를 닫지 않아야 하면 피커(엔진 `command/ui/picker`)의 `keepOpen(path)`를 쓴다. 누른 요소가 다시 그려져 사라지면 포커스가 갈 곳을 잃으므로, 그 `mousedown`은 `preventDefault()`해 포커스를 검색창에 남긴다.
-- 떠 있는 피커·목록의 위치는 **열 때 정하고**, 내용이 늘어도 따라 움직이지 않는다. 그 위 칸(고른 멤버 칩 등)은 높이를 정해 두고 넘치면 안에서 스크롤하며, 새로 더한 것이 보이게 끝으로 내린다.
+- 피커를 띄운 쪽 화면을 누르는 동안 피커를 닫지 않아야 하면 피커(엔진 `command/ui/picker`)의 `keepOpen(path)`를 쓴다. 누른 요소가 리렌더되어 사라지면 포커스가 갈 곳을 잃으므로, 그 `mousedown`은 `preventDefault()`해 포커스를 검색창에 남긴다.
+- 플로팅 피커·목록의 위치는 **열 때 정하고**, 내용이 늘어도 따라 움직이지 않는다. 그 위 영역(고른 멤버 칩 등)은 높이를 정해 두고 넘치면 안에서 스크롤하며, 새로 더한 것이 보이게 끝으로 내린다.
 - 작은 메뉴는 대화상자에 잘리지 않게 `position: fixed`로 누른 요소 바로 아래(공간이 없으면 위)에 띄우고, 화면 가장자리를 넘지 않게 맞춘다.
-
 
 ## 빌드 구조
 
 - 패키지 관리자는 **pnpm**이다(`package.json`의 `packageManager`). `npm install`은 쓰지 않는다(`package-lock.json`이 다시 생긴다).
-  - 스크립트는 `pnpm <스크립트> [인자]`로 부른다. pnpm은 `--`를 스크립트에 그대로 넘기므로 `npm run`처럼 `--`를 붙이지 않는다.
-  - 패키지에 딸린 실행 파일은 `npx` 대신 `pnpm exec`로 부른다(예: `pnpm exec vite …`).
+  - 스크립트는 `pnpm <스크립트> [인자]`로 실행한다. pnpm은 `--`를 스크립트에 그대로 넘기므로 `npm run`처럼 `--`를 붙이지 않는다.
+  - 패키지에 딸린 실행 파일은 `npx` 대신 `pnpm exec`로 실행한다(예: `pnpm exec vite …`).
 - 번들러: Vite + `vite-plugin-monkey`. 저장소 루트에 `vite.config.js`·`userscript.meta.js`·`jsconfig.json`이 있고 진입점은 `src/main.js`다. 기능 폴더의 CSS는 JS에서 import하면 빌드 시 스크립트에 함께 묶인다.
-- 유저스크립트 머리글(`==UserScript==`)은 `userscript.meta.js`에서 정의하고 `vite.config.js`가 플러그인에 넘긴다. 메타데이터를 바꿀 때는 `userscript.meta.js`만 고친다.
+- 유저스크립트 헤더(`==UserScript==`)는 `userscript.meta.js`에서 정의하고 `vite.config.js`가 플러그인에 넘긴다. 메타데이터를 바꿀 때는 `userscript.meta.js`만 고친다.
   - `@updateURL`·`@downloadURL`은 배포 빌드에만 넣는다(최신 Release의 `ImageUtilCommand.meta.js`·`ImageUtilCommand.user.js`). 디버그 빌드·개발 서버로 설치한 것이 배포본으로 바뀌지 않게 하기 위해서다. 배포 빌드는 `metaFileName`으로 `ImageUtilCommand.meta.js`도 만든다.
 - `@grant`는 `autoGrant`가 코드에서 쓴 `GM_*` API를 찾아 자동으로 채운다. 직접 나열하지 않는다.
   - `GM_*`는 전역으로 쓰지 않고 `import { GM_getValue } from '$';`로 가져온다.
-  - 값 저장은 `GM_getValue`를 직접 부르지 않고 `platform/storage.js`의 `createStore('<기능-id>')`를 쓴다. 키가 `<기능-id>:<키>`로 저장된다. GM 저장소는 스크립트마다 따로다.
+  - 값 저장은 `GM_getValue`를 직접 호출하지 않고 `platform/storage.js`의 `createStore('<기능-id>')`를 쓴다. 키가 `<기능-id>:<키>`로 저장된다. GM 저장소는 스크립트마다 따로다.
 - 사이트 위에 띄우는 UI(팝업 등)는 Shadow DOM 안에 만들고, 스타일은 `import css from './style.css?inline'`로 문자열을 받아 그 안에 넣는다.
   - 호스트에는 반드시 `stopKeyLeaks(host, onKeyDown)`(`platform/dom.js`)를 건다.
-  - 이 도우미는 `keydown`·`keyup`·`keypress`를 window capture에서 끊는다. 대신 이벤트가 안쪽 요소까지 내려가지 않으므로 **Shadow DOM 안 요소에 keydown 처리기를 붙이지 말고** `onKeyDown`에서 `e.composedPath()[0]`로 대상을 가려 처리한다. 버린 뒤에는 돌려받은 함수를 불러 처리기를 뗀다.
+  - 이 헬퍼는 `keydown`·`keyup`·`keypress`를 window capture에서 끊는다. 대신 이벤트가 안쪽 요소까지 내려가지 않으므로 **Shadow DOM 안 요소에 keydown 핸들러를 붙이지 말고** `onKeyDown`에서 `e.composedPath()[0]`로 대상을 가려 처리한다. 버린 뒤에는 돌려받은 함수를 호출해 핸들러를 뗀다.
 - 버전은 `package.json` 버전을 그대로 쓴다(빌드 시각 등을 붙이지 않는다). 올리는 시점은 "작업 방식"을 따른다.
 - 빌드 대상: `chrome117`, `firefox130`. 이보다 새로운 문법·API는 쓰지 않는다.
 - 두 빌드 파일이 서로 지우지 않도록 `emptyOutDir: false`를 유지한다.
@@ -303,19 +301,19 @@ export default {
 - 프로필(브라우저 데이터)은 저장소 밖 `~/.browser-test-profiles/arcaholoassistant/{chrome,firefox,downloads}`에 있다 (AfterClip 테스트 프로필과 같은 폴더. `AHA_PROFILES` 환경 변수로 바꿀 수 있다). 도구 스크립트만 저장소에 둔다.
 - 브라우저는 puppeteer.launch가 아니라 실행 파일을 직접 띄우고 디버그 포트로 붙는다(Chrome 9335, Firefox 9336). 다른 프로젝트의 테스트 브라우저(AfterClip 9333/9334)와 같이 떠 있어도 된다.
 - 테스트 프로필은 **로컬 네트워크 접근 검사를 꺼 둔다**. 설정은 `chrome.mjs`·`firefox.mjs`에 있어 프로필을 새로 만들어도 다시 적용된다.
-- **테스트 스크립트는 반드시 `withBrowser(async (browser) => { … })`로 붙는다.** `connect()`를 직접 부르지 않는다. 이유는 두 가지다.
+- **테스트 스크립트는 반드시 `withBrowser(async (browser) => { … })`로 붙는다.** `connect()`를 직접 호출하지 않는다. 이유는 두 가지다.
   - Firefox는 끊지 않은 죽은 연결이 세션을 잡아 다음 연결을 막는다. 막혔으면 `pnpm browser:firefox restart`.
-  - 아래 사이트 쓰기 막기(`guardSiteWrites`)와 잠금이 `withBrowser`에서 걸린다.
+  - 아래 사이트 쓰기 막기(`guardSiteWrites`)와 락이 `withBrowser`에서 걸린다.
 - 탭은 `browser.newPage()` 대신 `profiles.mjs`의 `openPage(browser)`로 얻고, 다 쓰면 `releasePage(browser, page)`로 치운다.
-- 페이지를 여는 테스트 스크립트는 탭을 만든 직후 `profiles.mjs`의 `handleDialogs(page)`를 부른다. `confirm`·`prompt`는 **취소**로 닫는다. 확인을 눌러야 하는 테스트라면 그 스크립트에서 따로 처리한다. 닫은 창은 `[dialog:<종류>]`로 출력된다.
+- 페이지를 여는 테스트 스크립트는 탭을 만든 직후 `profiles.mjs`의 `handleDialogs(page)`를 호출한다. `confirm`·`prompt`는 **취소**로 닫는다. 확인을 눌러야 하는 테스트라면 그 스크립트에서 따로 처리한다. 닫은 창은 `[dialog:<종류>]`로 출력된다.
 - 나가기 확인(`beforeunload`: 글쓰기 화면에 본문이 있을 때 새로 고침·이동을 막는 창)은 스크립트에서 따로 다루지 않는다. `withBrowser`가 연결한 동안 모든 탭에서 수락하고(`acceptLeavePrompts`), Firefox는 프로필 설정(`dom.disable_beforeunload`)으로 창을 아예 띄우지 않는다.
 
 ### 브라우저 닫기
 
 - **테스트 스크립트는 브라우저를 닫지 않는다. 닫을지는 에이전트가 턴이 끝날 때 정한다.**
-- `.claude/settings.json`의 Stop 훅(`tools/browser/turn-end.mjs`)이 턴 끝에 테스트 브라우저가 떠 있으면(다른 작업 폴더가 잠금을 잡은 것은 빼고) 한 번 종료를 막고 알린다. 꺼져 있으면 아무것도 하지 않는다.
+- `.claude/settings.json`의 Stop 훅(`tools/browser/turn-end.mjs`)이 턴 끝에 테스트 브라우저가 떠 있으면(다른 작업 폴더가 락을 잡은 것은 빼고) 한 번 종료를 막고 알린다. 꺼져 있으면 아무것도 하지 않는다.
 - 사용자가 거들어야 하면(로그인·인증을 맡김, 화면을 보거나 조작해 달라고 함, 띄워 두라고 함) 그대로 두고 그 이유를 응답에 적는다. 그 밖에는 `pnpm browser:stop`으로 닫는다.
-- 다른 작업 폴더가 잠금을 잡은 브라우저는 다루지 않는다("여러 세션이 동시에 작업할 때"의 테스트 브라우저 잠금).
+- 다른 작업 폴더가 락을 잡은 브라우저는 다루지 않는다("여러 세션이 동시에 작업할 때"의 테스트 브라우저 락).
 
 ### 테스트 서버와 스크립트 설치
 
@@ -323,10 +321,10 @@ export default {
 - 이 스크립트는 아카커맨드가 있어야 동작하므로 테스트에는 아카커맨드 저장소(ArcaCommandCore)를 함께 띄운다. 커밋하지 않는 `tools/siblings.local.json`에 `{ "arca-command": { "dir": "../ArcaCommandCore/packages/arca-command-core", "name": "아카커맨드", "log": "[ArcaCommand]" } }`처럼 적는다(상대 경로는 저장소 루트 기준, 그 저장소에 `pnpm install`이 되어 있어야 한다). 적은 스크립트는 이 저장소의 것보다 먼저 띄우고 설치한다.
 - 테스트 서버는 포트를 빈 순서대로 고르므로, 테스트 프로필에 다른 저장소가 설치한 개발 스크립트가 같은 포트를 가리키고 있으면 그 스크립트가 이 저장소의 코드를 받아 두 번 돈다. `browser:check`에서 같은 스크립트의 `로드됨`이 두 번 보이면 그쪽 스크립트를 Tampermonkey에서 끄거나 지운다.
 - 테스트용 서버가 없으면 `browser:install`은 오류를 내고 멈춘다.
-- 스크립트는 개발 서버 방식으로 설치한다: `pnpm dev:test`를 켠 채 `browser:install`을 한 번 실행하면 테스트 서버의 스크립트가 아카커맨드부터 차례로 설치되고(`--only=<id>`로 일부만), 이후에는 코드를 고치기만 하면 된다(Tampermonkey의 스크립트가 `http://127.0.0.1:<테스트 서버 포트>`의 모듈을 페이지에 끼워 넣는다). 페이지에 HMR이 연결돼 있어 `src/` 아래 JS·CSS를 고치면 **새로 고침 없이** 그 스크립트만 정리 후 다시 실행된다(`main.js`가 자기 자신을 수락). 아카커맨드가 다시 뜨면 다른 스크립트가 새 ready를 받고 등록을 다시 보낸다. 글쓰기 화면의 본문도 그대로 남는다.
+- 스크립트는 개발 서버 방식으로 설치한다: `pnpm dev:test`를 켠 채 `browser:install`을 한 번 실행하면 테스트 서버의 스크립트가 아카커맨드부터 차례로 설치되고(`--only=<id>`로 일부만), 이후에는 코드를 고치기만 하면 된다(Tampermonkey의 스크립트가 `http://127.0.0.1:<테스트 서버 포트>`의 모듈을 페이지에 주입한다). 페이지에 HMR이 연결돼 있어 `src/` 아래 JS·CSS를 고치면 **새로 고침 없이** 그 스크립트만 정리 후 다시 실행된다(`main.js`가 자기 자신을 수락). 아카커맨드가 다시 뜨면 다른 스크립트가 새 ready를 받고 등록을 다시 보낸다. 글쓰기 화면의 본문도 그대로 남는다.
 - 다음 경우에는 **`browser:install`로 다시 설치한다.**
   - 테스트 서버를 다른 포트로 다시 띄웠을 때.
-  - `userscript.meta.js`(머리글)나 `package.json` 버전이 바뀌었을 때(안 하면 `GM_*`가 `undefined`가 된다).
+  - `userscript.meta.js`(헤더)나 `package.json` 버전이 바뀌었을 때(안 하면 `GM_*`가 `undefined`가 된다).
 
 ### 사이트 보호
 
@@ -334,17 +332,17 @@ export default {
 - 테스트할 채널은 도구에 고정하지 않는다. `profiles.mjs`의 `findTestChannel(page)`로 아카라이브 메인 페이지에서 가장 처음 보이는 채널을 찾아 쓴다.
 - 테스트 브라우저로 아카라이브에 글·댓글을 쓰거나 추천하는 등 **사이트에 남는 동작은 하지 않는다.** 읽기·화면 확인만 한다.
   - 실수를 막는 장치: `withBrowser`가 연결하면 `profiles.mjs`의 `guardSiteWrites`가 모든 탭(새로 여는 탭 포함)에서 `arca.live`로 가는 GET·HEAD·OPTIONS가 아닌 요청(댓글·글 작성, 추천, 삭제 등)을 막고 `[blocked:<방식>] <주소>`로 출력한다.
-  - 장치가 있어도 댓글창에서 Enter를 누르는 테스트는 조심한다. 글보기에서 `page.click('body')`로 포커스를 옮기면 가운데의 댓글창이 눌릴 수 있으므로, 명령어 입력창을 열 때는 `document.activeElement.blur()` 뒤에 키를 보낸다.
+  - 장치가 있어도 댓글창에서 Enter를 누르는 테스트는 조심한다. 글보기에서 `page.click('body')`로 포커스를 옮기면 가운데의 댓글창이 눌릴 수 있으므로, 명령어 팔레트를 열 때는 `document.activeElement.blur()` 뒤에 키를 보낸다.
 - 일회성 확인 스크립트는 저장소가 아니라 작업용 임시 폴더에 두고, 다시 쓸 만한 것만 `tools/browser/`에 추가한다.
 
 | 명령 | 결과 |
 | --- | --- |
-| `pnpm browser:chrome start [url...]` | 테스트 Chrome 띄우기 (`status`: 탭·잠금, `stop`) |
-| `pnpm browser:firefox start [url...]` | 테스트 Firefox 띄우기 (`status`: 탭·잠금, `stop`, `restart`) |
-| `pnpm browser:install [--firefox] [--only=<id>,…]` | 테스트용 개발 서버(`dev:test`)의 스크립트를 Tampermonkey에 설치·업데이트 (아카커맨드 먼저). 다른 작업 폴더가 잠금을 잡고 있으면 하지 않는다 |
-| `pnpm browser:test [--firefox] [basic | scenarios]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`). basic: 명령어 입력창·설정 탭, 본문의 /cut(켜기·장수 바꾸기·끄기, 배지). scenarios: 아카커맨드 없음(안내 띠)·늦게 뜸, 이 스크립트가 늦게 뜸. 기능·연결 순서를 고쳤으면 두 브라우저로 돌린다. 기능을 더하면 여기에 테스트를 더한다 |
+| `pnpm browser:chrome start [url...]` | 테스트 Chrome 띄우기 (`status`: 탭·락, `stop`) |
+| `pnpm browser:firefox start [url...]` | 테스트 Firefox 띄우기 (`status`: 탭·락, `stop`, `restart`) |
+| `pnpm browser:install [--firefox] [--only=<id>,…]` | 테스트용 개발 서버(`dev:test`)의 스크립트를 Tampermonkey에 설치·업데이트 (아카커맨드 먼저). 다른 작업 폴더가 락을 잡고 있으면 하지 않는다 |
+| `pnpm browser:test [--firefox] [basic | scenarios]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`). basic: 명령어 팔레트·설정 탭, 본문의 /cut(켜기·장수 바꾸기·끄기, 배지). scenarios: 아카커맨드 없음(안내 배너)·지연 로드, 이 스크립트가 지연 로드. 기능·연결 순서를 고쳤으면 두 브라우저로 돌린다. 기능을 더하면 여기에 테스트를 더한다 |
 | `pnpm browser:check [--firefox] [url] [초]` | 페이지를 열어 스크립트의 로그(`[ArcaCommand]`·`[ImageUtilCommand]`, 스크립트마다 몇 줄인지도)와 스크립트 오류를 출력 (`--keep`, `--all-errors`). 같은 주소의 탭이 열려 있으면 새 탭 대신 그 탭을 새로 고친다. 브라우저가 꺼져 있으면 띄운다(닫지 않는다). `--keep`이면 연 탭도 닫지 않는다 |
-| `pnpm browser:stop [--chrome \| --firefox] [--force]` | 테스트 브라우저 닫기 (기본은 둘 다, 꺼져 있으면 건너뜀, 다른 작업 폴더가 잠금을 잡았으면 `--force` 없이는 건너뜀) |
+| `pnpm browser:stop [--chrome \| --firefox] [--force]` | 테스트 브라우저 닫기 (기본은 둘 다, 꺼져 있으면 건너뜀, 다른 작업 폴더가 락을 잡았으면 `--force` 없이는 건너뜀) |
 
 
 ## 코드 규칙
@@ -352,7 +350,7 @@ export default {
 - 빌드 상수는 `define`으로 주입된다: `__BUILD_VERSION__`, `__DEBUG_BUILD__`. 사용하는 파일 맨 위에 `/* global __BUILD_VERSION__, __DEBUG_BUILD__ */`처럼 쓰는 것만 선언한다.
 - 콘솔 출력은 `console.*`를 직접 쓰지 않고 `platform/log.js`를 쓴다. `log()`는 디버그 빌드에서만 출력되고, `error()`는 배포 빌드에서도 출력된다. 둘 다 스크립트 이름 접두어(`[ImageUtilCommand]`)가 붙는다.
 - 로그 외의 디버그 전용 코드는 `if (__DEBUG_BUILD__) { ... }` 안에 둔다. 배포 빌드에서는 이 분기가 통째로 빠진다.
-- 테스트에서 스크립트가 늦게 뜨거나 없는 것을 흉내 낼 때는 디버그 빌드의 `platform/debug-gate.js`(`debugGate(id)`, 사이트 localStorage `arca-command:debug-start:<id>`에 `'off'` 또는 ms)를 쓴다. 테스트가 끝나면 그 값을 지운다.
+- 테스트에서 스크립트가 늦게 뜨거나 없는 것을 모킹할 때는 디버그 빌드의 `platform/debug-gate.js`(`debugGate(id)`, 사이트 localStorage `arca-command:debug-start:<id>`에 `'off'` 또는 ms)를 쓴다. 테스트가 끝나면 그 값을 지운다.
 - 주석·사용자에게 보이는 문구는 한국어로 쓴다.
 
 ## 여러 세션이 동시에 작업할 때
@@ -372,18 +370,18 @@ git switch main                   # 다 봤으면 main으로 돌아온다
 
 - detached HEAD에는 **커밋된 내용만** 보인다. 에이전트는 사용자에게 확인을 부탁하기 전에 작업을 커밋하고, 브랜치 이름과 위 명령을 함께 알린다. 그 뒤 고친 것도 다시 커밋해야 사용자가 `git switch --detach <브랜치>`로 다시 받을 수 있다.
 - 이것은 사용자가 보기 위한 예외다. 에이전트는 detached 상태에서 고치거나 커밋하지 않는다(고칠 것은 그 브랜치의 워크트리에서). 메인 작업 폴더가 detached HEAD이면 사용자가 검토 중인 것이니 그대로 둔다.
-- 브랜치에서 `package.json` 의존성이 바뀌었으면 `pnpm install`, 머리글·버전이 바뀌었으면 Tampermonkey 스크립트를 다시 설치해야 한다. `main`으로 돌아온 뒤에도 마찬가지다.
+- 브랜치에서 `package.json` 의존성이 바뀌었으면 `pnpm install`, 헤더·버전이 바뀌었으면 Tampermonkey 스크립트를 다시 설치해야 한다. `main`으로 돌아온 뒤에도 마찬가지다.
 - 코드만 훑어볼 때는 바꿀 필요 없이 `git diff main...<브랜치>`나 워크트리 폴더를 직접 연다.
 
-### 테스트 브라우저 잠금
+### 테스트 브라우저 락
 
-테스트 브라우저는 한 번에 한 작업 폴더만 쓴다. `tools/browser/lock.mjs`가 브라우저(Chrome·Firefox)마다 잠금을 둔다.
+테스트 브라우저는 한 번에 한 작업 폴더만 쓴다. `tools/browser/lock.mjs`가 브라우저(Chrome·Firefox)마다 락을 둔다.
 
-- `withBrowser`가 붙을 때 잠금을 잡는다. 다른 작업 폴더가 잡고 있으면 오류를 내고 멈춘다. 그때는 다른 브라우저(Chrome ↔ `--firefox`)를 쓰거나 그 세션이 끝나기를 기다린다. 끝난 것을 확인했을 때만 `AHA_LOCK_STEAL=1`로 가져온다.
-- 잡은 작업 폴더의 테스트 서버가 떠 있거나 30분 안에 썼으면 살아 있는 잠금으로 본다. 둘 다 아니면 버려진 잠금으로 보고 가져간다.
-- 잠금은 `pnpm dev:test:stop`(이 작업 폴더의 잠금 모두)이나 `pnpm browser:stop`(닫은 브라우저)으로 풀린다.
-- 설치 기록은 스크립트마다 남는다(`browser:install`). 잠금을 잡았을 때 이 작업 폴더의 테스트 서버가 띄우는 스크립트 중 다른 작업 폴더(다른 저장소 포함)가 설치한 것이 있으면 알린다. 그러면 `browser:install`로 다시 설치한다.
-- 테스트 프로필과 잠금은 아카커맨드를 쓰는 다른 저장소와 함께 쓴다(Tampermonkey 하나에 여러 스크립트).
+- `withBrowser`가 붙을 때 락을 잡는다. 다른 작업 폴더가 잡고 있으면 오류를 내고 멈춘다. 그때는 다른 브라우저(Chrome ↔ `--firefox`)를 쓰거나 그 세션이 끝나기를 기다린다. 끝난 것을 확인했을 때만 `AHA_LOCK_STEAL=1`로 가져온다.
+- 잡은 작업 폴더의 테스트 서버가 떠 있거나 30분 안에 썼으면 살아 있는 락으로 본다. 둘 다 아니면 버려진 락으로 보고 가져간다.
+- 락은 `pnpm dev:test:stop`(이 작업 폴더의 락 모두)이나 `pnpm browser:stop`(닫은 브라우저)으로 풀린다.
+- 설치 기록은 스크립트마다 남는다(`browser:install`). 락을 잡았을 때 이 작업 폴더의 테스트 서버가 띄우는 스크립트 중 다른 작업 폴더(다른 저장소 포함)가 설치한 것이 있으면 알린다. 그러면 `browser:install`로 다시 설치한다.
+- 테스트 프로필과 락은 아카커맨드를 쓰는 다른 저장소와 함께 쓴다(Tampermonkey 하나에 여러 스크립트).
 
 
 ### 머지 충돌 줄이기
