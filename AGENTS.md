@@ -127,7 +127,8 @@ main은 client·commands를 쓴다
   1. `pnpm dev:test`를 백그라운드로 띄운다.
   2. 처음이거나 포트·헤더·버전이 바뀌었으면 `pnpm browser:install`.
   3. `pnpm browser:test`(또는 `browser:check`)를 돌린다.
-- 명령어·연결 순서를 고쳤으면 `browser:test`를 Chrome과 `--firefox` 두 브라우저로, `basic`과 `scenarios` 모두 돌린다.
+- 명령어·연결 순서를 고쳤으면 `browser:test`를 Chrome과 `--firefox` 두 브라우저로 돌린다.
+- 아카커맨드·`arca-command-client`가 이미 테스트하는 동작은 테스트에 넣지 않는다(`docs/browser-testing.md`).
 - 문서·테스트 도구만 바꿨거나 페이지에서 확인할 수 없는 변경은 브라우저 테스트를 하지 않는다.
 - 테스트 스크립트는 `withBrowser`로 붙고(`connect()` 직접 호출 금지), 탭은 `openPage`/`releasePage`로 다룬다. 일회성 확인 스크립트는 작업용 임시 폴더에 둔다.
 

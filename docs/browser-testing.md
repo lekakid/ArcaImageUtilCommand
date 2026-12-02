@@ -12,7 +12,7 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 | `pnpm browser:chrome start [url...]` | 테스트 Chrome 띄우기 (`status`: 탭·락, `stop`) |
 | `pnpm browser:firefox start [url...]` | 테스트 Firefox 띄우기 (`status`: 탭·락, `stop`, `restart`) |
 | `pnpm browser:install [--firefox] [--only=<id>,…]` | 테스트용 개발 서버의 스크립트를 Tampermonkey에 설치·업데이트. 다른 작업 폴더가 락을 잡고 있으면 하지 않는다 |
-| `pnpm browser:test [--firefox] [basic \| scenarios]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`). basic: 명령어 팔레트·설정 화면(목록·상세), 본문의 /cut(켜기·장수 바꾸기·끄기, 배지), 설정에서 /cut 끄기·모두 기본값으로. scenarios: 아카커맨드 없음(설치 카드)·지연 로드, 이 스크립트가 지연 로드 |
+| `pnpm browser:test [--firefox]` | 이미지 유틸 커맨드의 기능을 테스트(`tools/browser/command-check.mjs`, 묶음은 basic 하나). 설정 화면의 명령어 목록, 본문의 /cut(켜기·장수 바꾸기·끄기, 배지), 설정에서 /cut을 끄면 켜 둔 자르기도 꺼짐 |
 | `pnpm browser:check [--firefox] [url] [초]` | 페이지를 열어 스크립트의 로그(`[ArcaCommand]`·`[ImageUtilCommand]`, 스크립트마다 몇 줄인지도)와 스크립트 오류를 출력 (`--keep`, `--all-errors`). 같은 주소의 탭이 열려 있으면 새 탭 대신 그 탭을 새로 고친다. 브라우저가 꺼져 있으면 띄운다(닫지 않는다). `--keep`이면 연 탭도 닫지 않는다 |
 | `pnpm browser:stop [--chrome \| --firefox] [--force]` | 테스트 브라우저 닫기 (기본은 둘 다, 꺼져 있으면 건너뜀, 다른 작업 폴더가 락을 잡았으면 `--force` 없이는 건너뜀) |
 
@@ -29,6 +29,12 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
   - `confirm`·`prompt`는 **취소**로 닫는다. 닫은 창은 `[dialog:<종류>]`로 출력된다.
   - 확인을 눌러야 하는 테스트라면 그 스크립트에서 따로 처리한다.
 - 나가기 확인(`beforeunload`: 글쓰기 화면에 본문이 있을 때 새로 고침·이동을 막는 창)은 스크립트에서 따로 다루지 않는다. `withBrowser`가 연결한 동안 모든 탭에서 수락하고(`acceptLeavePrompts`), Firefox는 프로필 설정(`dom.disable_beforeunload`)으로 창을 아예 띄우지 않는다.
+
+## 무엇을 테스트하나
+
+- 이 스크립트가 정하는 것(명령어의 후보·할 일·결과, `onEnabled` 등 명령어 코드의 동작, 등록한 title 등)만 본다.
+- 아카커맨드·`arca-command-client`가 이미 테스트하는 동작은 넣지 않는다. 팔레트·입력 필드 목록의 `places`·켜기/끄기 반영, 명령어 글자 지우기(`remove`), 설정 화면 그리기·모두 기본값으로, 아카커맨드 없음 안내 배너, 지연 로드가 그렇다. 아카커맨드 저장소가 테스트 클라이언트로 확인한다.
+- 그런 동작이 테스트의 한 단계로 필요하면(설정에서 끄기 등) 쓰기만 하고 결과를 검사하지 않는다.
 
 ## 테스트 서버와 스크립트 설치
 
