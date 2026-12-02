@@ -21,7 +21,7 @@ const PLACE_LABELS = {
 };
 
 /**
- * 이 스크립트의 설정을 아카커맨드의 설정 화면에 탭 하나로 등록한다(client.registerSettings). 기능 켜기/끄기와 상관없이 항상 쓸 수 있어야 하므로 main.js가 부른다.
+ * 이 스크립트의 설정을 아카커맨드의 설정 화면에 탭 하나로 등록한다(client.registerSettings). 기능 켜기/끄기와 상관없이 항상 쓸 수 있어야 하므로 main.js가 호출한다.
  * 화면은 아카커맨드가 그리고, 값의 저장은 여기(store.js)서 한다. 바꾼 값은 main.js가 저장소 변경을 받아 반영한다.
  * 여는 길: Tampermonkey 메뉴의 `설정`, `/settings`(`/설정`). 둘 다 아카커맨드가 둔다
  *
@@ -55,7 +55,7 @@ export function setupSettings({ features, page, signal }) {
         here: f.pages.includes(page.type),
         requires: f.requires,
         options: f.options,
-        // 실행할 함수(run)는 넘기지 않는다. 누르면 runAction으로 부른다
+        // 실행할 함수(run)는 넘기지 않는다. 누르면 runAction으로 호출한다
         actions: f.actions?.map(({ key, label, description, busyText }) => ({ key, label, description, busyText })),
       })),
       read: () => ({

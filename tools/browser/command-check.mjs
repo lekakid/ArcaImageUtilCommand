@@ -1,9 +1,9 @@
-// 이미지 유틸 커맨드의 기능을 실제 페이지에서 시험한다. 아카커맨드(tools/siblings.local.json에 적은 다른 저장소)와 함께 띄워 둔다.
+// 이미지 유틸 커맨드의 기능을 실제 페이지에서 테스트한다. 아카커맨드(tools/siblings.local.json에 적은 다른 저장소)와 함께 띄워 둔다.
 //   node tools/browser/command-check.mjs [--firefox] [basic|scenarios|all]
-//   basic: 명령어 입력창(/settings, /cut은 없음)·설정 탭, 글쓰기 본문의 /cut(켜기·장수 바꾸기·끄기·범위 밖 장수, 배지)
-//   scenarios: 아카커맨드 없음(안내 띠·닫기)·늦게 뜸, 이미지 유틸 커맨드가 늦게 뜸
-// 시험용 개발 서버(`pnpm dev:test`)의 스크립트를 설치(`browser:install`)해 두고 쓴다. 시험 채널은 아카라이브 메인 페이지에서 처음 보이는 채널이다.
-// scenarios는 디버그 빌드의 시작 지연 장치(platform/debug-gate.js, localStorage `arca-command:debug-start:<id>`)로 뜨는 순서를 바꾼다.
+//   basic: 명령어 팔레트(/settings, /cut은 없음)·설정 탭, 글쓰기 본문의 /cut(켜기·장수 바꾸기·끄기·범위 밖 장수, 배지)
+//   scenarios: 아카커맨드 없음(안내 배너·닫기)·지연 로드, 이미지 유틸 커맨드가 지연 로드
+// 테스트용 개발 서버(`pnpm dev:test`)의 스크립트를 설치(`browser:install`)해 두고 쓴다. 테스트 채널은 아카라이브 메인 페이지에서 처음 보이는 채널이다.
+// scenarios는 디버그 빌드의 디버그 게이트(platform/debug-gate.js, localStorage `arca-command:debug-start:<id>`)로 뜨는 순서를 바꾼다.
 // 사이트에 남는 동작은 하지 않는다 (글·댓글 등록 없음, 쓴 본문·댓글은 비운다. withBrowser가 쓰기 요청도 막는다).
 // 브라우저는 닫지 않는다. 닫을지는 턴이 끝날 때 정한다.
 import { articleLinkSelector, devPorts, findTestChannel, handleDialogs, ignoreBrokenPipe, openPage, pickBrowser, releasePage, scriptLogPrefix } from './profiles.mjs';
@@ -20,7 +20,7 @@ const served = Object.keys(devPorts());
 const lacking = IDS.filter((id) => !served.includes(id));
 if (lacking.length)
   throw new Error(
-    `시험 서버에 ${lacking.join(', ')}이(가) 없다. 아카커맨드는 tools/siblings.local.json에 적어야 함께 뜬다. \`pnpm dev:test\`를 다시 띄운 뒤 \`pnpm browser:install\``,
+    `테스트 서버에 ${lacking.join(', ')}이(가) 없다. 아카커맨드는 tools/siblings.local.json에 적어야 함께 뜬다. \`pnpm dev:test\`를 다시 띄운 뒤 \`pnpm browser:install\``,
   );
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,17 +29,17 @@ const check = (name, ok, extra = '') => {
   console.log(`${ok ? 'OK ' : 'FAIL'} ${name}${extra ? ` — ${String(extra).slice(0, 300)}` : ''}`);
   if (!ok) fails++;
 };
-/** 시험할 채널의 글 목록 주소 (withBrowser 안에서 정한다) */
+/** 테스트할 채널의 글 목록 주소 (withBrowser 안에서 정한다) */
 let LIST = '';
 
-/** 화면 호스트의 shadow 글자 */
+/** 섀도 호스트의 shadow 글자 */
 const hostText = (page, name) =>
   page.evaluate((n) => {
     const h = [...document.querySelectorAll(`[data-arca-command="${n}"]`)].find((x) => x.shadowRoot);
     if (!h?.shadowRoot) return null;
     return [...h.shadowRoot.childNodes].filter((c) => c.nodeName !== 'STYLE').map((c) => c.textContent).join(' ').replace(/\s+/g, ' ').trim();
   }, name);
-/** 화면 호스트의 보이는 목록 항목 */
+/** 섀도 호스트의 보이는 목록 항목 */
 const options = (page, name) =>
   page.evaluate((n) => {
     const h = [...document.querySelectorAll(`[data-arca-command="${n}"]`)].find((x) => x.shadowRoot);
@@ -48,7 +48,7 @@ const options = (page, name) =>
     if (panel && panel.hidden) return [];
     return [...h.shadowRoot.querySelectorAll('[role="option"]')].map((o) => o.textContent.replace(/\s+/g, ' ').trim());
   }, name);
-/** 입력 칸 피커(command-list)의 모양: 열렸는지·목록/격자·항목·그림(canvas) 수 */
+/** 입력 필드 피커(command-list)의 모양: 열렸는지·목록/그리드·항목·이미지(canvas) 수 */
 const picker = (page) =>
   page.evaluate(() => {
     const h = document.querySelector('[data-arca-command="command-list"]');
@@ -62,7 +62,7 @@ const picker = (page) =>
     };
   });
 
-/** 명령어 입력창을 열어 명령어 이름 목록 */
+/** 명령어 팔레트를 열어 명령어 이름 목록 */
 async function paletteNames(page) {
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('/');
@@ -101,7 +101,7 @@ function collectLogs(page) {
   return logs;
 }
 
-/** 시작 지연 장치 (platform/debug-gate.js) */
+/** 디버그 게이트 (platform/debug-gate.js) */
 async function setGates(page, gates) {
   await page.evaluate(
     (g, ids) => {
@@ -136,14 +136,14 @@ async function basic(browser) {
   handleDialogs(page);
   const logs = collectLogs(page);
   try {
-    // --- 글 목록: 명령어 입력창·설정 화면
+    // --- 글 목록: 명령어 팔레트·설정 화면
     await page.goto(LIST, { waitUntil: 'domcontentloaded' });
     await setGates(page, {});
     // 두 스크립트가 이어질 때까지 (개발 서버라 처음에는 늦을 수 있다)
     await sleep(5000);
     const names = await paletteNames(page);
-    check('명령어 입력창: /settings가 있음 (아카커맨드와 이어짐)', names.includes('/settings'), names.join(' '));
-    check('명령어 입력창: 입력창에서 못 쓰는 /cut은 없음', !names.includes('/cut'), names.join(' '));
+    check('명령어 팔레트: /settings가 있음 (아카커맨드와 이어짐)', names.includes('/settings'), names.join(' '));
+    check('명령어 팔레트: 팔레트에서 못 쓰는 /cut은 없음', !names.includes('/cut'), names.join(' '));
 
     const s = await settingsTabs(page, ME.id);
     check('설정 화면: 이미지 유틸 커맨드 탭이 열림', !!s && s.tabs.includes(`${ME.name}*`), JSON.stringify(s?.tabs));
@@ -207,7 +207,7 @@ async function basic(browser) {
   }
 }
 
-/** 아카커맨드가 없을 때의 안내 띠 (arca-command-client의 setupClientNotice): 띠 개수·글자·설치하기 버튼 */
+/** 아카커맨드가 없을 때의 안내 배너 (arca-command-client의 setupClientNotice): 배너 개수·글자·설치하기 버튼 */
 const notice = (page) =>
   page.evaluate(() => {
     const hosts = document.querySelectorAll('[data-arca-command-notice]');
@@ -232,21 +232,21 @@ async function scenarios(browser) {
     await run('아카커맨드 없음', { 'arca-command': 'off' }, 3500);
     check('기능을 실행하지 않음', !logs.some((l) => l.includes('기능 실행')), logs.join(' / '));
     const n1 = await notice(page);
-    check('안내 띠에 이 스크립트 이름', n1.count === 1 && n1.text.includes(ME.name), JSON.stringify(n1));
-    check('안내 띠에 설치하기 버튼', n1.install);
+    check('안내 배너에 이 스크립트 이름', n1.count === 1 && n1.text.includes(ME.name), JSON.stringify(n1));
+    check('안내 배너에 설치하기 버튼', n1.install);
     await page.evaluate(() => /** @type {HTMLElement | null} */ (document.querySelector('[data-arca-command-notice]')?.shadowRoot?.querySelector('.close'))?.click());
     await sleep(300);
-    check('닫기 → 띠가 사라짐', (await notice(page)).count === 0);
+    check('닫기 → 배너가 사라짐', (await notice(page)).count === 0);
 
-    // 2. 아카커맨드가 늦게 뜸
+    // 2. 아카커맨드가 지연 로드
     await run('아카커맨드 3초 늦게', { 'arca-command': 3000 }, 1500);
     check('아카커맨드가 뜨기 전에는 기능 없음', !logs.some((l) => l.includes('기능 실행')));
     await sleep(4000);
-    check('이어진 뒤 안내 띠 없음', (await notice(page)).count === 0);
+    check('이어진 뒤 안내 배너 없음', (await notice(page)).count === 0);
     const s2 = await settingsTabs(page, ME.id);
     check('늦게 뜬 아카커맨드에 이어짐 (설정 탭)', !!s2 && s2.tabs.includes(`${ME.name}*`), JSON.stringify(s2?.tabs));
 
-    // 3. 이미지 유틸 커맨드가 늦게 뜸
+    // 3. 이미지 유틸 커맨드가 지연 로드
     await run('이미지 유틸 커맨드 3초 늦게', { [ME.id]: 3000 }, 1000);
     const s3a = await settingsTabs(page, ME.id);
     // 등록되지 않은 탭을 열라고 하면 설정 화면이 열리지 않거나(null) 다른 탭만 보인다
@@ -263,7 +263,7 @@ async function scenarios(browser) {
 await withBrowser(async (browser) => {
   const finder = await openPage(browser);
   LIST = await findTestChannel(finder);
-  console.log(`시험 채널: ${LIST}`);
+  console.log(`테스트 채널: ${LIST}`);
   await releasePage(browser, finder);
   if (what === 'basic' || what === 'all') await basic(browser);
   if (what === 'scenarios' || what === 'all') await scenarios(browser);

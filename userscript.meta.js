@@ -3,7 +3,7 @@ const REPO = 'https://github.com/lekakid/ArcaImageUtilCommand';
 const RELEASE = `${REPO}/releases/latest/download`;
 
 /**
- * 유저스크립트 메타데이터 (==UserScript== 머리글). vite.config.js가 vite-plugin-monkey에 넘긴다.
+ * 유저스크립트 메타데이터 (==UserScript== 헤더). vite.config.js가 vite-plugin-monkey에 넘긴다.
  * @param {{ version: string, debug: boolean }} build
  */
 export default function userscriptMeta({ version, debug }) {
