@@ -117,7 +117,9 @@ async function start() {
   for (const s of SCRIPTS) {
     const cwd = s.dir;
     const vite = path.join(cwd, 'node_modules', 'vite', 'bin', 'vite.js');
-    const args = [vite, ...(s.config ? ['--config', s.config] : []), '--port', String(ports[s.id]), '--strictPort'];
+    // 다른 저장소의 스크립트(sibling)는 그 저장소나 다른 작업 폴더의 테스트 서버가 이미 띄웠을 수 있다.
+    // Vite는 한 프로젝트의 개발 서버를 하나만 띄우게 막으므로(command lock) 포트가 다른 서버를 하나 더 띄우도록 건너뛴다
+    const args = [vite, ...(s.config ? ['--config', s.config] : []), '--port', String(ports[s.id]), '--strictPort', ...(s.sibling ? ['--bypass-lock'] : [])];
     const child = spawn(process.execPath, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     prefixLines(child.stdout, `[${s.id}]`);
     prefixLines(child.stderr, `[${s.id}]`);

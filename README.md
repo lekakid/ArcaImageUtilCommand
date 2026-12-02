@@ -6,7 +6,7 @@
 | --- | --- |
 | `/cut 장수` | 본문에 붙여넣는 이미지를 위에서 아래로 같은 높이의 띠로 잘라 올리기 (`/cut` + Enter로 끄기) |
 
-기능 목록과 자세한 동작은 [FEATURE.md](FEATURE.md)에 있다.
+명령어 목록과 자세한 동작은 [FEATURE.md](FEATURE.md)에 있다.
 
 ## 설치
 
@@ -15,7 +15,7 @@
 1. 아카커맨드: <https://github.com/ArcaCommand/arca-command-core/releases/latest/download/ArcaCommand.user.js>
 2. 이미지 유틸 커맨드: <https://github.com/lekakid/ArcaImageUtilCommand/releases/latest/download/ImageUtilCommand.user.js>
 
-아카커맨드가 없으면 페이지 아래에 설치 안내가 뜬다. 기능마다 켜고 끄는 설정은 Tampermonkey 메뉴의 `설정`이나 `/settings`로 연다.
+아카커맨드가 없으면 페이지 아래에 설치 안내가 뜬다. 명령어마다 켜고 끄는 설정은 Tampermonkey 메뉴의 `설정`이나 `/settings`로 연다.
 
 ## 프로젝트 구성
 
@@ -23,7 +23,7 @@
 
 | 경로 | 역할 |
 | --- | --- |
-| `src/` | 유저스크립트: 진입점(`main.js`), 아카커맨드 클라이언트(`client.js`), 기능(`features/`), 설정 값(`settings/`). 헤더는 `userscript.meta.js`, 빌드 설정은 `vite.config.js` |
+| `src/` | 유저스크립트: 진입점(`main.js`), 아카커맨드 클라이언트(`client.js`), 명령어(`commands/`). 헤더는 `userscript.meta.js`, 빌드 설정은 `vite.config.js` |
 | `docs/` | 영역별 상세 규칙 (기능·명령어 스펙, 화면, 테스트, 빌드·배포). 매 작업 규칙은 `AGENTS.md` |
 | `tools/browser/` | 실제 페이지에서 확인하는 테스트 브라우저 도구 (전용 Chrome·Firefox 프로필, puppeteer-core) |
 | `tools/dev-test.mjs` | 자동화 테스트용 개발 서버(`pnpm dev:test`) 띄우기·내리기 |
