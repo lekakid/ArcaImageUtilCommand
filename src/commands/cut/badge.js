@@ -2,7 +2,7 @@ import { THEME_CSS } from 'arca-command-client';
 import { client } from '../../client.js';
 
 /* 색 변수·all: initial·color-scheme은 arca-command-client의 THEME_CSS가 앞에 붙는다.
-   켜져 있음을 알리는 표시라 테두리를 강조색(--aha-active)으로 둔다 */
+   켜져 있음을 알리는 표시라 테두리를 강조색(--acc-active)으로 둔다 */
 const CSS = `
 .badge {
   position: fixed;
@@ -12,11 +12,11 @@ const CSS = `
   box-sizing: border-box;
   max-width: calc(100vw - 32px);
   padding: 5px 12px;
-  border: 1px solid var(--aha-active);
+  border: 1px solid var(--acc-active);
   border-radius: 999px;
-  background: var(--aha-bg);
-  color: var(--aha-fg);
-  box-shadow: var(--aha-shadow);
+  background: var(--acc-bg);
+  color: var(--acc-fg);
+  box-shadow: var(--acc-shadow);
   font: 13px/1.4 system-ui, sans-serif;
   pointer-events: none;
   white-space: nowrap;
