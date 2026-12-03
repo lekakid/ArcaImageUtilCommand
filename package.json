@@ -1,6 +1,6 @@
 {
   "name": "arca-image-util-command",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "아카라이브 커맨드에서 이미지 관련 명령어 구현 스크립트",
   "author": "LeKAKiD",
   "license": "MIT",
