@@ -4,33 +4,33 @@
 
 ## 색·글꼴
 
-- 색은 `--aha-*` 변수로만 쓴다. 변수의 밝은 값·어두운 값은 **`arca-command-client`의 `THEME_CSS` 한 곳에만** 있다. 화면은 Shadow DOM 스타일 맨 앞에 붙인다: `<style>${THEME_CSS}${css}</style>`.
-- 화면 CSS의 `:host`에는 색 변수·`all`·`color-scheme`을 다시 쓰지 않는다. 색이 아닌 값(피커의 `--aha-cols` 등)만 둔다.
+- 색은 `--acc-*` 변수로만 쓴다. 변수의 밝은 값·어두운 값은 **`arca-command-client`의 `THEME_CSS` 한 곳에만** 있다. 화면은 Shadow DOM 스타일 맨 앞에 붙인다: `<style>${THEME_CSS}${css}</style>`.
+- 화면 CSS의 `:host`에는 색 변수·`all`·`color-scheme`을 다시 쓰지 않는다. 색이 아닌 값(피커의 `--acc-cols` 등)만 둔다.
 - 호스트의 `data-theme`은 **열 때마다** `client.isDark()`로 정한다.
   - 열려 있는 동안의 테마 변경은 아카커맨드가 공개 속성이 달린 호스트를 모두 찾아 바꾼다. 그래서 호스트에는 반드시 `client.hostAttribute` 속성을 단다.
   - 화면이 따로 감시하지 않는다.
-- 이름이 같은 변수는 어느 스크립트의 화면에서나 같은 값이다. 쓰임이 다르면 값을 바꾸지 말고 변수를 나눈다(예: 대화상자 `--aha-shadow`, 플로팅 목록 `--aha-shadow-float`).
+- 이름이 같은 변수는 어느 스크립트의 화면에서나 같은 값이다. 쓰임이 다르면 값을 바꾸지 말고 변수를 나눈다(예: 대화상자 `--acc-shadow`, 플로팅 목록 `--acc-shadow-float`).
 
   | 변수 | 쓰는 곳 |
   | --- | --- |
-  | `--aha-bg` / `--aha-fg` | 대화상자·플로팅 목록의 배경·텍스트 |
-  | `--aha-sub` | 설명·안내문·흐린 텍스트 |
-  | `--aha-border` | 테두리·구분선 |
-  | `--aha-field` | 입력 필드·선택 항목·`kbd`의 바탕 |
-  | `--aha-side` | 설정 화면 왼쪽 목록의 바탕 |
-  | `--aha-hover` | 마우스를 올리거나 포커스한 항목의 바탕 |
-  | `--aha-active` | 강조(지금 고른 것·포커스한 항목의 테두리·✓) |
-  | `--aha-chip` | 후보 줄의 칩(맞은 별명 등) 바탕 |
-  | `--aha-on` / `--aha-track` | 켜짐 표시·스위치 / 꺼진 스위치의 바탕 |
-  | `--aha-warn` | 경고 안내문 |
-  | `--aha-dim` | 대화상자 뒤를 어둡게 |
-  | `--aha-shadow` / `--aha-shadow-float` | 대화상자의 그림자 / 커서 아래 플로팅 목록(피커)의 옅은 그림자 |
-  | `--aha-bubble` / `--aha-bubble-fg` | 대화문 에디터의 대사 필드 (글에 들어가는 말풍선과 같은 반투명 파랑 / `--aha-fg`) |
+  | `--acc-bg` / `--acc-fg` | 대화상자·플로팅 목록의 배경·텍스트 |
+  | `--acc-sub` | 설명·안내문·흐린 텍스트 |
+  | `--acc-border` | 테두리·구분선 |
+  | `--acc-field` | 입력 필드·선택 항목·`kbd`의 바탕 |
+  | `--acc-side` | 설정 화면 왼쪽 목록의 바탕 |
+  | `--acc-hover` | 마우스를 올리거나 포커스한 항목의 바탕 |
+  | `--acc-active` | 강조(지금 고른 것·포커스한 항목의 테두리·✓) |
+  | `--acc-chip` | 후보 줄의 칩(맞은 별명 등) 바탕 |
+  | `--acc-on` / `--acc-track` | 켜짐 표시·스위치 / 꺼진 스위치의 바탕 |
+  | `--acc-warn` | 경고 안내문 |
+  | `--acc-dim` | 대화상자 뒤를 어둡게 |
+  | `--acc-shadow` / `--acc-shadow-float` | 대화상자의 그림자 / 커서 아래 플로팅 목록(피커)의 옅은 그림자 |
+  | `--acc-bubble` / `--acc-bubble-fg` | 대화문 에디터의 대사 필드 (글에 들어가는 말풍선과 같은 반투명 파랑 / `--acc-fg`) |
 
 - 사이트 테마는 `client.isDark()`로만 받는다(아카커맨드가 판별하고 바뀔 때마다 알린다). 화면이 `prefers-color-scheme`이나 사이트 클래스를 직접 보지 않는다.
 - `all: initial`과 `color-scheme`(밝게·어둡게)도 `THEME_CSS`가 정한다. `all`은 `color-scheme`을 되돌리므로 화면 CSS에서 `:host`에 `all`을 다시 쓰지 않는다.
 - 사이트 테마를 알 수 없는 화면(아카커맨드가 없을 때 뜨는 안내 배너 등)은 색을 직접 쓰지 않는다. 호스트에 `data-theme="dark"`를 고정으로 달아 어두운 값을 쓴다.
-- `THEME_CSS`에 없는 색이 필요하면 값을 직접 쓰지 않는다. 변수는 `arca-command-client`에서 더해야 하므로 사용자에게 알린다. placeholder 같은 작은 곳도 고정 색 대신 변수(`--aha-sub` 등)를 쓴다.
+- `THEME_CSS`에 없는 색이 필요하면 값을 직접 쓰지 않는다. 변수는 `arca-command-client`에서 더해야 하므로 사용자에게 알린다. placeholder 같은 작은 곳도 고정 색 대신 변수(`--acc-sub` 등)를 쓴다.
 - **글에 넣는 내용**(본문에 저장되는 HTML)은 보는 사람의 사이트 테마를 알 수 없고, 저장 뒤에는 inline style만 남는다.
   - 글자색을 정하지 않아 사이트 글자색을 따르게 한다.
   - 배경은 반투명(`rgba(…)`)으로 두어 페이지 배경이 비치게 한다.
@@ -40,8 +40,8 @@
 
 ## 포커스·강조
 
-- 누를 수 있는 것은 `:hover`와 `:focus-visible`을 같은 모양(`border-color: var(--aha-active)` 또는 `--aha-border`, `background: var(--aha-hover)`, `outline: none`)으로 둔다.
-- 목록에서 지금 값은 `aria-selected='true'`로 표시하고 `--aha-active` 글자색(필요하면 ✓)으로 보인다.
+- 누를 수 있는 것은 `:hover`와 `:focus-visible`을 같은 모양(`border-color: var(--acc-active)` 또는 `--acc-border`, `background: var(--acc-hover)`, `outline: none`)으로 둔다.
+- 목록에서 지금 값은 `aria-selected='true'`로 표시하고 `--acc-active` 글자색(필요하면 ✓)으로 보인다.
 - 숨어 있다 나타나는 작은 아이콘 버튼(✎ 등)보다 **보이는 것 자체를 누르게** 한다(예: 줄의 이모지를 누르면 항목 선택, 이름을 누르면 이름 고치기). 그 요소는 `button`으로 만들어 키보드로도 닿게 한다.
 
 ## 키보드
@@ -62,10 +62,9 @@
 ## 안내문
 
 - 대화상자 아래 안내문(`.hint`)에는 **그 단계에서 쓸 수 있는 키**를 `<kbd>` 키 모양과 짧은 설명으로 보인다.
-  - `[키, 설명]` 목록으로 받아 그린다. `Ctrl+Enter`처럼 +로 이은 키는 나눠 그린다.
-  - 단계가 바뀌면 안내문도 바꾼다.
-  - 키가 많으면 버튼 옆이 아니라 버튼 위 한 줄로 따로 둔다.
-- `kbd` 모양: 테두리, 아래 테두리 2px, `--aha-field` 바탕, 11px.
+  - 직접 그리지 않고 `arca-command-client`의 `renderKeyHint(el, [[키, 설명], …])`로 그린다. 스타일은 `<style>${THEME_CSS}${KEY_HINT_CSS}${css}</style>`처럼 `THEME_CSS` 뒤에 붙인다. 아카커맨드 팔레트·피커와 같은 키 모양이 된다.
+  - 단계가 바뀌면 안내문도 바꾼다(`renderKeyHint`를 다시 부른다).
+  - 키가 많으면 버튼 옆이 아니라 버튼 위 한 줄로 따로 둔다. 좁은 곳은 `{ compact: true }`로 키 이름 대신 기호를 쓴다.
 - 키를 바꾸면 안내문과 파일 헤더 주석을 함께 고친다.
 
 ## 목록·피커를 리렌더할 때
