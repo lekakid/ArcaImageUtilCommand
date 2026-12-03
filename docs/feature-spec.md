@@ -74,9 +74,8 @@
 - `arca-command-client`는 npm 패키지로 받는다(`package.json`의 `dependencies`). 새 버전이 나오면 `pnpm add arca-command-client@^<버전>`으로 올린다.
   - 갓 나온 버전은 pnpm의 최소 배포 기간에 막히므로 `pnpm-workspace.yaml`의 `minimumReleaseAgeExclude`를 그 버전으로 바꾼다.
   - 프로토콜 버전(`PROTOCOL`)이 바뀌는 버전이면 아카커맨드도 같은 프로토콜 버전이어야 연결된다. 메시지 모양이 바뀌어도 하위 호환을 챙기지 않을 때가 있으니 릴리스 내용을 읽는다.
-- `client.js`가 `createClient(info, { gate, storage, common, placeLabels })`로 클라이언트를 만든다.
+- `client.js`가 `createClient(info, { gate, storage, common })`로 클라이언트를 만든다.
   - `storage: { get: GM_getValue, set: GM_setValue }`: 설정 값을 이 스크립트의 GM 저장소에 둔다. 기본값과 다른 것만 저장한다.
-  - `placeLabels`: 쓸 수 있는 곳(`body`·`comment`·`palette`)의 아카라이브 화면 이름과 풀이.
 - 메시지는 window의 CustomEvent에 **JSON 문자열만** 싣는다. 그래서 명령어의 후보·`value`·결과는 JSON으로 옮길 수 있는 값만 쓴다.
 - 아카커맨드가 나중에 더한 호스트 서비스는 옛 아카커맨드에 없을 수 있다. 없는 기능은 클라이언트가 보내지 않으므로(`call`은 거절, `fire`는 버림), 꼭 필요하면 `client.supports(이름)`로 미리 보고 다르게 동작한다.
 - Tampermonkey 메뉴는 직접 달지 않고 `setupClientMenu(client, { register: GM_registerMenuCommand, unregister: GM_unregisterMenuCommand, signal })`를 쓴다. 이어지면 `설정`이 이 스크립트(`client.openSettings()`)를 연다.
