@@ -101,7 +101,7 @@ export async function tryConnect() {
 /** 전용 프로필 Firefox 프로세스만 끝낸다 (명령줄에 이 프로필 경로가 있는 것만. 사용자의 Firefox는 건드리지 않는다) */
 function kill() {
   const ps = `Get-CimInstance Win32_Process -Filter "name='firefox.exe'" | Where-Object { $_.CommandLine -like '*${PROFILE.replace(/'/g, "''")}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
-  execFileSync('powershell', ['-NoProfile', '-Command', ps], { stdio: 'ignore' });
+  execFileSync('powershell', ['-NoProfile', '-Command', ps], { stdio: 'ignore', windowsHide: true });
 }
 
 /** 전용 프로필 Firefox를 띄운다. 이미 떠 있으면 그대로 */
