@@ -8,7 +8,7 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 
 | 명령 | 결과 |
 | --- | --- |
-| `pnpm dev:test` | **자동화 테스트용** 개발 서버. `tools/scripts.mjs`의 스크립트 서버를 3201부터 빈 포트(사용자 포트는 건너뜀)에 띄우고 포트를 `node_modules/.cache/aha-dev-test.json`에 적는다(`tools/dev-test.mjs`). 하나가 끝나면 모두 내린다. `status`·`stop`(`pnpm dev:test:stop`) |
+| `pnpm dev:test` | **자동화 테스트용** 개발 서버. `tools/scripts.mjs`의 스크립트 서버를 3201부터 빈 포트(사용자 포트는 건너뜀)에 띄우고 포트를 `node_modules/.cache/aha-dev-test.json`에 적는다(`tools/dev-test.mjs`). 서버는 창 없이 백그라운드로 뜨고, 모두 응답하면 명령은 바로 끝난다. 하나가 끝나면 모두 내린다. `status`·`stop`(`pnpm dev:test:stop`) |
 | `pnpm browser:chrome start [url...]` | 테스트 Chrome 띄우기 (`status`: 탭·락, `stop`) |
 | `pnpm browser:firefox start [url...]` | 테스트 Firefox 띄우기 (`status`: 탭·락, `stop`, `restart`) |
 | `pnpm browser:install [--firefox] [--only=<id>,…]` | 테스트용 개발 서버의 스크립트를 Tampermonkey에 설치·업데이트. 다른 작업 폴더가 락을 잡고 있으면 하지 않는다 |
@@ -39,10 +39,10 @@ Tampermonkey를 설치해 둔 **이 프로젝트 전용 프로필**의 Chrome·F
 
 ## 테스트 서버와 스크립트 설치
 
-- 테스트할 때는 `pnpm dev:test`를 백그라운드로 띄운다. 스크립트마다 서버가 빈 포트를 고르고, 테스트 도구(`profiles.mjs`의 `devPorts`)가 이 작업 폴더에서 띄운 포트를 읽어 쓴다. 테스트하는 스크립트 목록은 `tools/scripts.mjs` 한 곳에 있다.
+- 테스트할 때는 `pnpm dev:test`를 실행한다. 셸을 붙잡지 않으므로 백그라운드 실행 없이 그대로 부른다. 서버(`dev-test.mjs serve`) 출력은 `node_modules/.cache/aha-dev-test.log`에 쌓이고, 뜨지 못하면 그 끝부분을 보이며 코드 1로 끝난다. 스크립트마다 서버가 빈 포트를 고르고, 테스트 도구(`profiles.mjs`의 `devPorts`)가 이 작업 폴더에서 띄운 포트를 읽어 쓴다. 테스트하는 스크립트 목록은 `tools/scripts.mjs` 한 곳에 있다.
 - 테스트용 서버가 없으면 `browser:install`은 오류를 내고 멈춘다.
 - 아카커맨드는 커밋하지 않는 `tools/siblings.local.json`에 적어야 함께 뜬다. 새 워크트리에는 이 파일이 없고, 상대 경로는 그 작업 폴더 기준이라 그대로 복사하면 틀린다. 워크트리에는 `dir`을 절대 경로로 적어 둔다.
-- 다른 작업 폴더의 `dev:test`가 아카커맨드를 이미 띄워 두었어도 이 작업 폴더의 아카커맨드 서버는 다른 포트로 따로 뜬다. Vite는 한 프로젝트의 개발 서버를 하나만 띄우게 막으므로 `dev-test.mjs`가 sibling에만 `--bypass-lock`을 넘긴다.
+- 다른 작업 폴더의 `dev:test`나 사용자 `pnpm dev`가 아카커맨드를 이미 띄워 두었어도 이 작업 폴더의 서버는 다른 포트로 따로 뜬다. Vite는 한 프로젝트의 개발 서버를 하나만 띄우게 막으므로 `dev-test.mjs`가 `--bypass-lock`을 넘기고, 의존성 캐시는 포트마다 나눈다(`node_modules/.vite-test-<포트>`).
 - 스크립트는 개발 서버 방식으로 설치한다.
   - `pnpm dev:test`를 켠 채 `browser:install`을 한 번 실행하면 테스트 서버의 스크립트가 설치된다(`--only=<id>`로 일부만).
   - 이후에는 코드를 고치기만 하면 된다. Tampermonkey의 스크립트가 `http://127.0.0.1:<테스트 서버 포트>`의 모듈을 페이지에 주입한다.

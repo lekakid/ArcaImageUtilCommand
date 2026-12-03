@@ -124,7 +124,7 @@ main은 client·commands를 쓴다
 ### 무엇을 돌리나
 
 - 실제 페이지에 보이는 동작을 바꿨으면 브라우저에서 확인한다(절차는 `docs/browser-testing.md`).
-  1. `pnpm dev:test`를 백그라운드로 띄운다.
+  1. `pnpm dev:test`를 실행한다(서버를 창 없이 백그라운드로 띄우고 준비되면 바로 끝난다).
   2. 처음이거나 포트·헤더·버전이 바뀌었으면 `pnpm browser:install`.
   3. `pnpm browser:test`(또는 `browser:check`)를 돌린다.
 - 명령어·연결 순서를 고쳤으면 `browser:test`를 Chrome과 `--firefox` 두 브라우저로 돌린다.
