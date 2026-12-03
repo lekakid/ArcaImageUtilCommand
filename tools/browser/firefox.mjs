@@ -32,6 +32,17 @@ const WS = `ws://127.0.0.1:${PORT}/session`;
 const PREFS = {
   'browser.shell.checkDefaultBrowser': false,
   'browser.aboutwelcome.enabled': false,
+  // 첫 실행·업그레이드 때 뜨는 안내 창(시작·작업 표시줄 고정, 기본 브라우저, 로그인 시 실행)을 띄우지 않는다
+  'browser.shell.skipDefaultBrowserCheckOnFirstRun': true,
+  'browser.shell.didSkipDefaultBrowserCheckOnFirstRun': true,
+  'browser.startup.upgradeDialog.enabled': false,
+  'browser.startup.windowsLaunchOnLogin.disableLaunchOnLoginPrompt': true,
+  // 고정 안내 등은 메시징 시스템(실험·추천)이 띄우므로 함께 끈다
+  'messaging-system.rsexperimentloader.enabled': false,
+  'app.normandy.enabled': false,
+  'app.shield.optoutstudies.enabled': false,
+  'browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons': false,
+  'browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features': false,
   'startup.homepage_welcome_url': '',
   'browser.startup.homepage_override.mstone': 'ignore',
   'datareporting.policy.dataSubmissionPolicyBypassNotification': true,
