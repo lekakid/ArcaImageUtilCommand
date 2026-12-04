@@ -113,7 +113,7 @@ main은 client·commands를 쓴다
 - 헤더 메타데이터는 `userscript.meta.js`만 고친다. `@grant`는 직접 나열하지 않는다(`autoGrant`).
 - `GM_*`는 전역으로 쓰지 않고 `import { GM_getValue } from '$';`로 가져온다. 명령어가 따로 값을 저장할 때는 `platform/storage.js`의 `createStore('<명령어 이름>')`를 쓴다(키는 `<명령어 이름>:<키>`. 설정 값은 클라이언트가 `<명령어 이름>`·`common:<id>` 키로 저장하므로 겹치지 않는다).
 - 사이트 위에 띄우는 UI는 Shadow DOM 안에 만든다. 스타일은 `import css from './style.css?inline'`으로 받아 `<style>${THEME_CSS}${css}</style>`로 넣고, 색은 `--acc-*` 변수로만 쓴다. 호스트에 `client.hostAttribute`를 단다.
-- 키를 받는 화면은 키 이벤트가 사이트로 새지 않게 window capture에서 `keydown`·`keyup`·`keypress`를 끊는다. 이 헬퍼는 처음 필요할 때 `platform/dom.js`의 `stopKeyLeaks(host, onKeyDown)`으로 만든다. 그러면 이벤트가 안쪽 요소까지 내려가지 않는다. 그래서 Shadow DOM 안 요소에 keydown 핸들러를 붙이지 않고, `onKeyDown`에서 `e.composedPath()[0]`로 대상을 가린다.
+- 키를 받는 화면은 키 이벤트가 사이트로 새지 않게 window capture에서 `keydown`·`keyup`·`keypress`를 끊는다. 직접 만들지 않고 `arca-command-client`의 `stopKeyLeaks(host, onKeyDown)`을 쓴다(돌려준 함수로 닫을 때 푼다). 그러면 이벤트가 안쪽 요소까지 내려가지 않는다. 그래서 Shadow DOM 안 요소에 keydown 핸들러를 붙이지 않고, `onKeyDown`에서 `e.composedPath()[0]`로 대상을 가린다.
 - 버전은 `package.json` 버전을 그대로 쓴다(빌드 시각 등을 붙이지 않는다).
 - 빌드 대상은 `chrome117`·`firefox130`이다. 이보다 새로운 문법·API는 쓰지 않는다.
 - 빌드 상수(`__BUILD_VERSION__`, `__DEBUG_BUILD__`)는 쓰는 파일 맨 위에 `/* global … */`로 쓰는 것만 선언한다.
