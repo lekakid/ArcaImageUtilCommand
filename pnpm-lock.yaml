@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       arca-command-client:
-        specifier: ^0.6.1
-        version: 0.6.1
+        specifier: ^0.9.0
+        version: 0.9.0
     devDependencies:
       puppeteer-core:
         specifier: ^25.19.0
@@ -487,8 +487,8 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
-  arca-command-client@0.6.1:
-    resolution: {integrity: sha512-8gXrFuWc9h5UjvInGz1yv8HD/NJEgOm9sYpwxaFxu/WEJk5NbSgWYqw58gzhbfNzTiZobjGRHvDxtC6RpIO1eg==}
+  arca-command-client@0.9.0:
+    resolution: {integrity: sha512-ef54no+Y2LVZjS9o2fAc6WA2n4PhVnKPM+xuwv0p9ntQfUJi6BRhcfYKBKYKLPnEFe2aGg15HBTQdzY6FAZGQQ==}
 
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
@@ -1062,7 +1062,7 @@ snapshots:
 
   ansi-styles@6.2.3: {}
 
-  arca-command-client@0.6.1: {}
+  arca-command-client@0.9.0: {}
 
   balanced-match@1.0.2: {}
 
