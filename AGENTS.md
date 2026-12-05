@@ -59,7 +59,7 @@
 
 ```
 src/
-├─ main.js        # 진입점: 메뉴·안내 배너 → 명령어를 차례로 등록(COMMANDS)
+├─ main.js        # 진입점: 안내 배너 → 명령어를 차례로 등록(COMMANDS)
 ├─ client.js      # 아카커맨드 클라이언트(createClient: storage·common)와 PAGE
 ├─ commands/
 │  ├─ <이름>.js   # 명령어 하나: 등록 함수(<이름>Command(signal))를 export default
